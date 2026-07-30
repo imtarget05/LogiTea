@@ -1,0 +1,14 @@
+name = "logi-platform"
+main = "src/index.ts"
+compatibility_date = "2025-07-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+CORS_ORIGIN = "https://logi-platform.pages.dev,https://*.logi-platform.pages.dev"
+# JWT_PUBLIC_KEYS is set via: wrangler secret put JWT_PUBLIC_KEYS (JSON array of PEM keys)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "logi-db"
+database_id = "dd42137e-e2b3-4d5d-916d-d8e765cd6312"
+migrations_dir = "src/db/migrations"

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogiPlatform - Báo Cáo Kiểm Tra Triển Khai</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; } }
+
+  :root {
+    --bg: #FCFBF7;
+    --text: #17202A;
+    --cobalt: #2457E6;
+    --yellow: #FFC83D;
+    --gray-light: #F1F3F6;
+    --green: #2D9A83;
+    --purple: #865BE8;
+    --orange: #FF7A38;
+    --card-radius: 12px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(252,251,247,0.92); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(23,32,42,0.06);
+    transition: box-shadow 0.3s;
+  }
+  header.scrolled { box-shadow: 0 1px 12px rgba(23,32,42,0.06); }
+  header .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .logo span { background: var(--cobalt); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  nav { display: flex; gap: 8px; }
+  nav a {
+    text-decoration: none; color: var(--text); font-size: 0.85rem; font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; transition: background 0.2s, color 0.2s;
+  }
+  nav a:hover { background: var(--gray-light); color: var(--cobalt); }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--cobalt); color: #fff; border: none; padding: 8px 20px;
+    border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .cta-btn:hover { background: #1a4ad4; transform: translateY(-1px); }
+  .cta-btn.download { background: var(--green); }
+  .cta-btn.download:hover { background: #248a74; }
+
+  /* ── HERO ── */
+  .hero { padding: 140px 0 80px; position: relative; }
+  .hero-label {
+    display: inline-block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--cobalt); background: rgba(36,87,230,0.08);
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .hero h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 20px; max-width: 780px; }
+  .hero h1 em { color: var(--cobalt); font-style: normal; }
+  .hero p { font-size: 1.1rem; color: rgba(23,32,42,0.65); max-width: 600px; margin-bottom: 32px; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-actions .cta-btn.outline { background: transparent; color: var(--text); border: 1.5px solid rgba(23,32,42,0.15); }
+  .hero-actions .cta-btn.outline:hover { border-color: var(--cobalt); color: var(--cobalt); background: rgba(36,87,230,0.04); }
+
+  .hero-cards {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 48px;
+  }
+  .hero-card {
+    background: #fff; border-radius: var(--card-radius); padding: 20px 16px;
+    border: 1px solid rgba(23,32,42,0.06); box-shadow: 0 2px 8px rgba(23,32,42,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .hero-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(23,32,42,0.08); }
+  .hero-card .num { font-size: 1.6rem; font-weight: 800; color: var(--cobalt); margin-bottom: 4px; }
+  .hero-card h3 { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+  .hero-card p { font-size: 0.78rem; color: rgba(23,32,42,0.55); margin-bottom: 0; }
+
+  /* ── SECTION ── */
+  section { padding: 72px 0; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--cobalt); background: rgba(36,87,230,0.08);
+    padding: 4px 14px; border-radius: 20px; margin-bottom: 12px;
+  }
+  .section-label .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%; background: var(--cobalt); color: #fff;
+    font-size: 0.65rem; font-weight: 700;
+  }
+  section h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; letter-spacing: -0.015em; margin-bottom: 12px; }
+  section > .container > p { color: rgba(23,32,42,0.6); max-width: 640px; margin-bottom: 36px; font-size: 1rem; }
+
+  /* ── CARDS GRID ── */
+  .cards-grid { display: grid; gap: 16px; }
+  .cards-grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); }
+  .cards-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); }
+
+  .card {
+    background: #fff; border-radius: var(--card-radius); padding: 24px;
+    border: 1px solid rgba(23,32,42,0.06); box-shadow: 0 2px 8px rgba(23,32,42,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(23,32,42,0.08); }
+  .card-icon { font-size: 1.5rem; margin-bottom: 12px; }
+  .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .badge {
+    font-size: 0.6rem; font-weight: 600; padding: 1px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .badge.critical { background: rgba(255,56,56,0.12); color: #d93025; }
+  .badge.high { background: rgba(255,122,56,0.12); color: var(--orange); }
+  .badge.medium { background: rgba(134,91,232,0.10); color: var(--purple); }
+  .badge.low { background: rgba(45,154,131,0.10); color: var(--green); }
+  .card p { font-size: 0.85rem; color: rgba(23,32,42,0.6); line-height: 1.6; }
+  .card ul { list-style: none; margin-top: 10px; }
+  .card ul li { font-size: 0.82rem; padding: 4px 0 4px 18px; position: relative; color: rgba(23,32,42,0.65); }
+  .card ul li::before { content: '–'; position: absolute; left: 0; color: var(--cobalt); }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-radius: 10px; background: #fff;
+    border: 1px solid rgba(23,32,42,0.06); margin-bottom: 10px;
+    transition: background 0.2s;
+  }
+  .checklist li:hover { background: var(--gray-light); }
+  .checklist .check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid rgba(23,32,42,0.15); flex-shrink: 0; margin-top: 2px; }
+  .checklist li.done .check { background: var(--green); border-color: var(--green); position: relative; }
+  .checklist li.done .check::after { content: ''; position: absolute; left: 6px; top: 2px; width: 6px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .checklist .info { flex: 1; }
+  .checklist .info strong { display: block; font-size: 0.9rem; }
+  .checklist .info span { font-size: 0.8rem; color: rgba(23,32,42,0.55); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--gray-light); }
+  .timeline-item { position: relative; margin-bottom: 20px; padding: 16px 20px; background: #fff; border-radius: var(--card-radius); border: 1px solid rgba(23,32,42,0.06); }
+  .timeline-item::before {
+    content: attr(data-step); position: absolute; left: -32px; top: 18px;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--cobalt); color: #fff;
+    font-size: 0.6rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--bg);
+  }
+  .timeline-item h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+  .timeline-item p { font-size: 0.82rem; color: rgba(23,32,42,0.55); }
+  .timeline-item .tag {
+    display: inline-block; font-size: 0.6rem; font-weight: 600; padding: 2px 8px;
+    border-radius: 4px; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .tag.blocker { background: rgba(255,56,56,0.10); color: #d93025; }
+  .tag.optional { background: rgba(134,91,232,0.10); color: var(--purple); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; background: #fff; border-radius: var(--card-radius); border: 1px solid rgba(23,32,42,0.06); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  thead { background: var(--gray-light); }
+  th { padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(23,32,42,0.5); }
+  td { padding: 12px 16px; border-top: 1px solid rgba(23,32,42,0.05); vertical-align: top; }
+  tr:hover td { background: rgba(241,243,246,0.4); }
+  .sev-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .sev-dot.critical { background: #d93025; }
+  .sev-dot.high { background: var(--orange); }
+  .sev-dot.medium { background: var(--purple); }
+  .sev-dot.low { background: var(--green); }
+
+  /* ── EXECUTIVE SUMMARY ── */
+  .exec-card { background: #fff; border-radius: var(--card-radius); padding: 28px; border: 1px solid rgba(23,32,42,0.06); margin-bottom: 24px; }
+  .exec-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .exec-meta { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; }
+  .exec-meta-item { text-align: center; }
+  .exec-meta-item .num { font-size: 1.8rem; font-weight: 800; display: block; }
+  .exec-meta-item .num.critical { color: #d93025; }
+  .exec-meta-item .num.high { color: var(--orange); }
+  .exec-meta-item .num.medium { color: var(--purple); }
+  .exec-meta-item .num.low { color: var(--green); }
+  .exec-meta-item .label { font-size: 0.72rem; color: rgba(23,32,42,0.5); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* ── BANNER ── */
+  .banner {
+    background: var(--cobalt); color: #fff; border-radius: var(--card-radius); padding: 32px 36px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .banner h3 { font-size: 1.15rem; font-weight: 700; }
+  .banner p { font-size: 0.85rem; opacity: 0.8; }
+  .banner .cta-btn { background: #fff; color: var(--cobalt); }
+  .banner .cta-btn:hover { background: rgba(255,255,255,0.9); }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid rgba(23,32,42,0.06); padding: 32px 0; text-align: center; }
+  footer p { font-size: 0.82rem; color: rgba(23,32,42,0.45); }
+  .back-top {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+    font-size: 0.82rem; color: var(--cobalt); text-decoration: none; font-weight: 500;
+  }
+  .back-top:hover { text-decoration: underline; }
+
+  /* ── FILES TABLE ── */
+  .file-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.85rem; font-family: 'SF Mono', 'Cascadia Code', Menlo, monospace; }
+  .file-row .icon { font-size: 1rem; }
+  .file-row .path { color: rgba(23,32,42,0.45); }
+  .action-del { color: #d93025; font-weight: 600; font-size: 0.75rem; margin-left: auto; background: rgba(217,48,37,0.08); padding: 2px 8px; border-radius: 4px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .anim { animation: fadeInUp 0.5s ease both; }
+  .anim-d1 { animation-delay: 0.1s; }
+  .anim-d2 { animation-delay: 0.2s; }
+  .anim-d3 { animation-delay: 0.3s; }
+  .anim-d4 { animation-delay: 0.4s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .hero { padding: 120px 0 48px; }
+    .hero-cards { grid-template-columns: repeat(2,1fr); }
+    nav { display: none; }
+    .cards-grid.cols-2, .cards-grid.cols-3 { grid-template-columns: 1fr; }
+    .banner { flex-direction: column; text-align: center; }
+    header .cta-btn { display: none; }
+    section { padding: 48px 0; }
+  }
+  @media (max-width: 480px) {
+    .hero-cards { grid-template-columns: 1fr; }
+    .container { padding: 0 16px; }
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    header { position: static; box-shadow: none; border-bottom: 1px solid #ddd; }
+    .hero { padding: 40px 0 24px; }
+    .card, .exec-card, .timeline-item, .checklist li { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+    .cta-btn, .back-top, nav, .banner .cta-btn { display: none; }
+    .anim { animation: none; opacity: 1; }
+    body { font-size: 11pt; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="container">
+    <div class="logo">LogiPlatform <span>Report</span></div>
+    <nav>
+      <a href="#summary">Tổng quan</a>
+      <a href="#cleanup">Dọn dẹp</a>
+      <a href="#issues">Vấn đề</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+    <a href="#" class="cta-btn download" onclick="window.print()">Tải PDF</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="hero-label anim">Báo cáo Kiểm tra &bull; 2026</div>
+    <h1 class="anim anim-d1">Kiểm tra &amp; <em>Sẵn sàng</em> Triển khai Cloudflare</h1>
+    <p class="anim anim-d2">Phân tích toàn diện mã nguồn LogiPlatform, xác định tập tin rác, lỗi nghiêm trọng và các bước cần thực hiện trước khi deploy lên Cloudflare Workers.</p>
+    <div class="hero-actions anim anim-d3">
+      <a href="#checklist" class="cta-btn">Bắt đầu ngay</a>
+      <a href="#summary" class="cta-btn outline">Xem tổng quan</a>
+    </div>
+    <div class="hero-cards anim anim-d4">
+      <div class="hero-card"><div class="num">7</div><h3>Thư mục</h3><p>backend, web, worker, mobile, docs, supabase, shared</p></div>
+      <div class="hero-card"><div class="num">5</div><h3>Thư mục rác</h3><p>node_modules, dist, .wrangler, shared, .next</p></div>
+      <div class="hero-card"><div class="num">4</div><h3>Lỗi CRITICAL</h3><p>Chặn deploy ngay lập tức</p></div>
+      <div class="hero-card"><div class="num">14</div><b>Tổng vấn đề</b><br>2 High &bull; 5 Med &bull; 3 Low</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXECUTIVE SUMMARY -->
+<section id="summary">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">1</span> Executive Summary</div>
+    <h2 class="anim anim-d1">Bức tranh toàn cảnh</h2>
+    <p class="anim anim-d2">Dự án LogiPlatform là hệ thống quản lý kho đa ngành (multi-industry inventory). Sau quá trình kiểm tra 7 thư mục dự án, chúng tôi xác định 14 vấn đề cần giải quyết trước khi triển khai lên Cloudflare.</p>
+
+    <div class="exec-card anim anim-d1">
+      <h3>Trạng thái hiện tại</h3>
+      <p style="margin-bottom:0;font-size:0.9rem;color:rgba(23,32,42,0.65);">Dự án đang trong giai đoạn hoàn thiện. Worker API (Hono framework) đã được code đầy đủ 12 route modules, Web (Next.js 14) đã có cấu trúc dashboard, và Backend (NestJS) cũng đã hoàn chỉnh. Tuy nhiên, phát hiện <strong>4 lỗi CRITICAL</strong> trong Worker sẽ khiến ứng dụng crash khi chạy thực tế nếu không được sửa trước.</p>
+      <div class="exec-meta">
+        <div class="exec-meta-item"><span class="num critical">4</span><span class="label">Critical</span></div>
+        <div class="exec-meta-item"><span class="num high">2</span><span class="label">High</span></div>
+        <div class="exec-meta-item"><span class="num medium">5</span><span class="label">Medium</span></div>
+        <div class="exec-meta-item"><span class="num low">3</span><span class="label">Low</span></div>
+        <div class="exec-meta-item"><span class="num" style="color:var(--cobalt);">14</span><span class="label">Tổng vấn đề</span></div>
+      </div>
+    </div>
+
+    <div class="cards-grid cols-3 anim anim-d2">
+      <div class="card">
+        <div class="card-icon">🔐</div>
+        <h3>Bảo mật</h3>
+        <p>API key OpenRouter bị hardcode trong <code>wrangler.toml</code>. Cần dùng <code>wrangler secret</code> để bảo vệ.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗄️</div>
+        <h3>Database</h3>
+        <p>4 bảng được code truy vấn nhưng không tồn tại trong schema. Gây crash ngay lập tức.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚠️</div>
+        <h3>SQL Syntax</h3>
+        <p><code>NULLS LAST</code> là syntax PostgreSQL — D1 (SQLite) không hỗ trợ. Cần rewrite.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLEANUP -->
+<section id="cleanup" style="background:#FAF9F5;">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">2</span> Dọn dẹp</div>
+    <h2 class="anim anim-d1">Thư mục &amp; tập tin rác</h2>
+    <p class="anim anim-d2">Các thư mục và tập tin không cần thiết trong repository, cần xoá trước khi deploy.</p>
+
+    <div class="card anim anim-d1" style="padding:0;overflow:hidden;">
+      <div style="padding:20px 24px;border-bottom:1px solid rgba(23,32,42,0.05);font-weight:600;font-size:0.85rem;">Thư mục / tập tin cần xoá</div>
+      <div style="padding:4px 24px;">
+        <div class="file-row"><span class="icon">📁</span> <span class="path">shared/</span> Thư mục trống, không có nội dung <span class="action-del">XOÁ</span></div>
+        <div class="file-row"><span class="icon">📁</span> <span class="path">worker/node_modules/</span> (233 MB) Dependencies không cần trong repo <span class="action-del">XOÁ</span></div>
+        <div class="file-row"><span class="icon">📁</span> <span class="path">worker/dist/</span> (392 KB) Build output <span class="action-del">XOÁ</span></div>
+        <div class="file-row"><span class="icon">📁</span> <span class="path">worker/.wrangler/</span> Temp wrangler files <span class="action-del">XOÁ</span></div>
+        <div class="file-row"><span class="icon">📁</span> <span class="path">backend/node_modules/</span> (479 MB) <span class="action-del">XOÁ</span></div>
+        <div class="file-row"><span class="icon">📁</span> <span class="path">mobile/node_modules/</span> (391 MB) <span class="action-del">XOÁ</span></div>
+      </div>
+    </div>
+
+    <div class="card anim anim-d2" style="margin-top:16px;padding:20px 24px;background:#fff;">
+      <h3 style="font-size:0.85rem;font-weight:600;margin-bottom:8px;">Thiếu .gitignore</h3>
+      <p style="font-size:0.82rem;color:rgba(23,32,42,0.6);margin-bottom:8px;">Không có <code>.gitignore</code> ở thư mục gốc. Các thư mục <code>web/</code>, <code>worker/</code>, <code>supabase/</code>, <code>docs/</code> cũng không có. Trước khi push code lên git, cần tạo <code>.gitignore</code> để tránh commit node_modules, .env, dist, .next, .wrangler.</p>
+      <div style="background:var(--gray-light);border-radius:8px;padding:12px 16px;font-family:'SF Mono','Cascadia Code',Menlo,monospace;font-size:0.78rem;line-height:1.8;">
+node_modules/<br>
+dist/<br>
+.next/<br>
+.wrangler/<br>
+.env<br>
+.env.local<br>
+*.log<br>
+.DS_Store<br>
+.expo/<br>
+web-build/
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ISSUES -->
+<section id="issues">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">3</span> Vấn đề Critical</div>
+    <h2 class="anim anim-d1">4 lỗi chặn deploy</h2>
+    <p class="anim anim-d2">Các lỗi nghiêm trọng nhất trong Worker Cloudflare cần sửa ngay trước khi deploy.</p>
+
+    <div class="table-wrap anim anim-d1">
+      <table>
+        <thead>
+          <tr><th style="width:80px">Mức</th><th style="width:240px">Vấn đề</th><th>Tệp</th><th>Chi tiết</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sev-dot critical"></span>CRITICAL</td>
+            <td><strong>API key hardcode</strong></td>
+            <td><code>wrangler.toml:7</code></td>
+            <td><code>OPENROUTER_API_KEY</code> được viết trực tiếp trong file cấu hình — lộ secret, phải dùng <code>wrangler secret put</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot critical"></span>CRITICAL</td>
+            <td><strong>Thiếu bảng <code>order_templates</code></strong></td>
+            <td><code>src/routes/templates.ts</code></td>
+            <td>Code truy vấn <code>order_templates</code> và <code>order_template_items</code> nhưng không có trong schema.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot critical"></span>CRITICAL</td>
+            <td><strong>Thiếu bảng <code>inventory_summary/movements</code></strong></td>
+            <td><code>src/routes/sync.ts</code></td>
+            <td>Sync routes query bảng không tồn tại; column <code>type</code> trong INSERT không khớp schema.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot critical"></span>CRITICAL</td>
+            <td><strong>NULLS LAST syntax</strong></td>
+            <td><code>src/routes/inventory.ts:127</code></td>
+            <td><code>ORDER BY ... NULLS LAST</code> là PostgreSQL, D1 (SQLite) không hỗ trợ. Cần rewrite.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MORE ISSUES -->
+<section style="padding-top:0;" id="issues-more">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">4</span> Vấn đề khác</div>
+    <h2 class="anim anim-d1">Các vấn đề High &amp; Medium</h2>
+    <p class="anim anim-d2">Cần xử lý trước khi deploy lên production.</p>
+
+    <div class="table-wrap anim anim-d1">
+      <table>
+        <thead>
+          <tr><th style="width:80px">Mức</th><th style="width:240px">Vấn đề</th><th>Tệp</th><th>Chi tiết</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sev-dot high"></span>HIGH</td>
+            <td><strong>database_id placeholder</strong></td>
+            <td><code>wrangler.toml:13</code></td>
+            <td><code>database_id = "placeholder-create-with-wrangler"</code> — chưa được thay bằng ID thật.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot high"></span>HIGH</td>
+            <td><strong>Auth bypass trên production</strong></td>
+            <td><code>middleware/auth.ts:36-39</code></td>
+            <td>Fallback dev (dùng Bearer token làm email) không có guard môi trường. Ai cũng có thể bypass auth.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot medium"></span>MEDIUM</td>
+            <td><strong>CORS quá thoáng</strong></td>
+            <td><code>src/index.ts:25</code></td>
+            <td><code>origin: (origin) => origin</code> + credentials = true — cho phép mọi domain gửi request authenticated.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot medium"></span>MEDIUM</td>
+            <td><strong>JWT không verify</strong></td>
+            <td><code>middleware/auth.ts:26</code></td>
+            <td>Dùng <code>atob</code> decode JWT payload mà không kiểm tra signature, exp, iss, aud.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot medium"></span>MEDIUM</td>
+            <td><strong>Order number không atomic</strong></td>
+            <td><code>routes/orders.ts:60</code></td>
+            <td><code>COUNT(*) + 1</code> có thể trùng dưới concurrent writes.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot medium"></span>MEDIUM</td>
+            <td><strong>Biến dead code</strong></td>
+            <td><code>types.ts / wrangler.toml</code></td>
+            <td><code>OPENROUTER_API_KEY</code> và <code>CORS_ORIGIN</code> được khai báo nhưng không dùng trong code.</td>
+          </tr>
+          <tr>
+            <td><span class="sev-dot medium"></span>MEDIUM</td>
+            <td><strong>Không validate request body</strong></td>
+            <td>All routes</td>
+            <td>Không có schema validation (zod, etc.) cho POST/PUT endpoints.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE / QUY TRÌNH -->
+<section id="process" style="background:#FAF9F5;">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">5</span> Quy trình</div>
+    <h2 class="anim anim-d1">Các bước triển khai</h2>
+    <p class="anim anim-d2">Quy trình 6 bước để đưa LogiPlatform Worker lên Cloudflare một cách an toàn.</p>
+
+    <div class="timeline anim anim-d1">
+      <div class="timeline-item" data-step="1">
+        <h3>Xoá thư mục rác &amp; tạo .gitignore</h3>
+        <p>Xoá node_modules, dist, .wrangler ở worker/, backend/, mobile/. Tạo .gitignore ở thư mục gốc.</p>
+        <span class="tag optional">Dễ &bull; 5 phút</span>
+      </div>
+      <div class="timeline-item" data-step="2">
+        <h3>Xoá API key khỏi wrangler.toml</h3>
+        <p>Thay bằng <code>wrangler secret put OPENROUTER_API_KEY</code>. Set secret thật trên Cloudflare Dashboard.</p>
+        <span class="tag blocker">BẮT BUỘC</span>
+      </div>
+      <div class="timeline-item" data-step="3">
+        <h3>Thêm bảng thiếu vào schema &amp; migrate D1</h3>
+        <p>Thêm <code>order_templates</code>, <code>order_template_items</code>, <code>inventory_summary</code>, <code>inventory_movements</code> vào <code>src/db/schema.sql</code>. Chạy <code>wrangler d1 execute logi-db --file=src/db/schema.sql</code>.</p>
+        <span class="tag blocker">BẮT BUỘC</span>
+      </div>
+      <div class="timeline-item" data-step="4">
+        <h3>Sửa NULLS LAST &amp; lỗi SQL</h3>
+        <p>Rewrite <code>ORDER BY ... NULLS LAST</code> trong <code>inventory.ts</code> thành <code>ORDER BY CASE WHEN ...</code> pattern tương thích SQLite.</p>
+        <span class="tag blocker">BẮT BUỘC</span>
+      </div>
+      <div class="timeline-item" data-step="5">
+        <h3>Cập nhật wrangler.toml &amp; auth middleware</h3>
+        <p>Thay <code>database_id</code> placeholder bằng ID thật từ <code>wrangler d1 info logi-db</code>. Thêm guard môi trường cho auth fallback. Cập nhật <code>compatibility_date</code>.</p>
+        <span class="tag blocker">BẮT BUỘC</span>
+      </div>
+      <div class="timeline-item" data-step="6">
+        <h3>Cấu hình CORS &amp; deploy</h3>
+        <p>Giới hạn CORS origin theo tên miền thật. Chạy <code>npx wrangler deploy</code> và kiểm tra health check.</p>
+        <span class="tag optional">Khuyến nghị</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">6</span> Checklist</div>
+    <h2 class="anim anim-d1">Checklist hành động</h2>
+    <p class="anim anim-d2">Đánh dấu từng mục khi hoàn thành trước khi deploy.</p>
+
+    <ul class="checklist anim anim-d1">
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Xoá <code>shared/</code> — thư mục trống</strong><span><code>rm -rf shared/</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Xoá node_modules trong worker, backend, mobile</strong><span><code>rm -rf worker/node_modules backend/node_modules mobile/node_modules</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Xoá build artifacts</strong><span><code>rm -rf worker/dist worker/.wrangler web/.next backend/dist</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Tạo <code>.gitignore</code> ở thư mục gốc</strong><span>bao gồm node_modules, dist, .env, .local, .next, .wrangler, .expo</span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Xoá <code>OPENROUTER_API_KEY</code> khỏi wrangler.toml</strong><span>dùng <code>wrangler secret put OPENROUTER_API_KEY</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Thêm 4 bảng thiếu vào schema.sql</strong><span>order_templates, order_template_items, inventory_summary, inventory_movements</span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Sửa <code>NULLS LAST</code> trong inventory.ts</strong><span>Dùng <code>ORDER BY CASE WHEN ... ELSE ... END</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Thay <code>database_id</code> placeholder</strong><span>chạy <code>wrangler d1 info logi-db</code> để lấy ID thật</span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Thêm guard môi trường cho auth fallback</strong><span>chỉ cho phép Bearer token bypass khi <code>ENVIRONMENT === 'development'</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Giới hạn CORS origin</strong><span>thay <code>(origin) => origin</code> bằng domain thật</span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Chạy D1 migration</strong><span><code>wrangler d1 execute logi-db --file=src/db/schema.sql</code></span></div>
+      </li>
+      <li>
+        <div class="check"></div>
+        <div class="info"><strong>Deploy</strong><span><code>npx wrangler deploy</code> và kiểm tra <code>/health</code></span></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- KẾT LUẬN -->
+<section id="conclusion" style="background:#FAF9F5;">
+  <div class="container">
+    <div class="section-label anim"><span class="step-num">7</span> Kết luận</div>
+    <h2 class="anim anim-d1">Sẵn sàng triển khai</h2>
+    <p class="anim anim-d2">Sau khi hoàn thành checklist, LogiPlatform Worker sẽ sẵn sàng cho production.</p>
+
+    <div class="banner anim anim-d1">
+      <div>
+        <h3>Dự án đã được kiểm tra kỹ lưỡng</h3>
+        <p>4 lỗi critical, 2 high, 5 medium, 3 low — tất cả đều có hướng xử lý cụ thể.</p>
+      </div>
+      <a href="#top" class="cta-btn">Quay lại đầu trang</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>LogiPlatform &bull; Báo cáo kiểm tra triển khai &bull; 2026</p>
+    <a href="#top" class="back-top">↑ Quay lại đầu trang</a>
+  </div>
+</footer>
+
+<script>
+(function() {
+  // Header shadow on scroll
+  const header = document.getElementById('header');
+  let ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        header.classList.toggle('scrolled', window.scrollY > 20);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Animate checklist on click
+  document.querySelectorAll('.checklist li').forEach(function(li) {
+    li.addEventListener('click', function() {
+      this.classList.toggle('done');
+    });
+  });
+})();
+</script>
+</body>
+</html>
