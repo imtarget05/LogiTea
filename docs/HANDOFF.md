@@ -4,6 +4,7 @@
 - Base SHA: `158a89451c5cbae2c880640b944e7406d09606dd`
 - Branch: `feat/auth-tenant-stock-safety`
 - Verified source HEAD: `e553a19944a6567c5f32b7642d037f8aa4b5730b`
+- Current feature HEAD: `dc15a178a3ccbaa5decb706ad2367a9b88c49f96`
 - Review PR: [#1](https://github.com/imtarget05/LogiTea/pull/1), open; not merged.
 - Scope: fail-closed authentication, current profile/role/org JWT validation,
   tenant-scoped service access, user-administration role gate, atomic stock
@@ -17,8 +18,9 @@
 - SQL evidence: two migrations applied and synthetic stock/CAS/trigger/conflict
   checks passed on disposable PostgreSQL 16.15. The fixture was minimal, not
   the complete Supabase schema.
-- Security status: `npm audit --omit=dev` reports **33 production advisories**
-  (12 moderate, 19 high, 2 critical); not production-ready.
+- Security status: in-range production refresh reduced the audit to **27
+  advisories** (10 moderate, 16 high, 1 critical). The remaining direct
+  major-upgrade fixes were not forced; not production-ready.
 - Integrations: no live Supabase, Google Sheets, customer data, payment
   services, deploy, or paid resources. Scheduled global sheet sync is disabled
   pending tenant-specific configuration.
