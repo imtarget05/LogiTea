@@ -5,7 +5,7 @@ import { SupabaseService } from '../supabase/supabase.service';
 export class ReportsService {
   constructor(private supabase: SupabaseService) {}
 
-  async getDashboardSummary() {
+  async getDashboardSummary(orgId: string) {
     const client = this.supabase.getClient();
     const today = new Date().toISOString().split('T')[0];
 
@@ -14,7 +14,8 @@ export class ReportsService {
       .from('orders')
       .select('total_amount, status')
       .gte('created_at', `${today}T00:00:00`)
-      .lte('created_at', `${today}T23:59:59`);
+      .lte('created_at', `${today}T23:59:59`)
+      .eq('organization_id', orgId);
     if (orderErr) throw orderErr;
 
     const paidOrders = (todayOrders || []).filter(o => o.status === 'paid');
@@ -23,7 +24,8 @@ export class ReportsService {
     // Low stock: fetch all, filter where current_stock <= min_stock
     const { data: allIngredients, error: ingErr } = await client
       .from('ingredients')
-      .select('id, name, current_stock, min_stock, unit');
+      .select('id, name, current_stock, min_stock, unit')
+      .eq('organization_id', orgId);
     if (ingErr) throw ingErr;
     const lowStock = (allIngredients || []).filter(
       i => Number(i.current_stock) <= Number(i.min_stock),
@@ -38,6 +40,7 @@ export class ReportsService {
       .lte('expiry_date', nextWeek.toISOString().split('T')[0])
       .gte('expiry_date', today)
       .gt('quantity', 0)
+      .eq('organization_id', orgId)
       .order('expiry_date', { ascending: true });
     if (batchErr) throw batchErr;
 
@@ -54,13 +57,14 @@ export class ReportsService {
     };
   }
 
-  async getRevenueReport(startDate: string, endDate: string) {
+  async getRevenueReport(orgId: string, startDate: string, endDate: string) {
     const { data, error } = await this.supabase.getClient()
       .from('orders')
       .select('*, order_items(*, products(name))')
       .gte('created_at', `${startDate}T00:00:00`)
       .lte('created_at', `${endDate}T23:59:59`)
       .eq('status', 'paid')
+      .eq('organization_id', orgId)
       .order('created_at', { ascending: true });
     if (error) throw error;
 
@@ -68,12 +72,13 @@ export class ReportsService {
     return { startDate, endDate, totalRevenue, orderCount: (data || []).length, orders: data };
   }
 
-  async getTopProducts(startDate: string, endDate: string) {
+  async getTopProducts(orgId: string, startDate: string, endDate: string) {
     // Application-side aggregation (MVP). Move to Supabase RPC for scale.
     const { data, error } = await this.supabase.getClient()
       .from('order_items')
-      .select('quantity, subtotal, products(id, name, sku), orders!inner(created_at, status)')
+      .select('quantity, subtotal, products(id, name, sku), orders!inner(created_at, status, organization_id)')
       .eq('orders.status', 'paid')
+      .eq('orders.organization_id', orgId)
       .gte('orders.created_at', `${startDate}T00:00:00`)
       .lte('orders.created_at', `${endDate}T23:59:59`);
     if (error) throw error;

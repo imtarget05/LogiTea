@@ -13,37 +13,37 @@ export class OrganizationsController {
   }
 
   @Get()
-  async findAll() {
-    return this.organizationsService.findAll();
+  async findAll(@Req() req: any) {
+    return this.organizationsService.findAll(req.user.organization_id);
   }
 
   @Get(':id')
-  async findById(@Param('id') id: string) {
-    return this.organizationsService.findById(id);
+  async findById(@Param('id') id: string, @Req() req: any) {
+    return this.organizationsService.findById(id, req.user.organization_id);
   }
 
   @Get('slug/:slug')
-  async findBySlug(@Param('slug') slug: string) {
-    return this.organizationsService.findBySlug(slug);
+  async findBySlug(@Param('slug') slug: string, @Req() req: any) {
+    return this.organizationsService.findBySlug(slug, req.user.organization_id);
   }
 
   @Put(':id')
-  async update(@Param('id') id: string, @Body() dto: UpdateOrganizationDto) {
-    return this.organizationsService.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: UpdateOrganizationDto, @Req() req: any) {
+    return this.organizationsService.update(id, req.user.organization_id, dto);
   }
 
   @Delete(':id')
-  async delete(@Param('id') id: string) {
-    return this.organizationsService.delete(id);
+  async delete(@Param('id') id: string, @Req() req: any) {
+    return this.organizationsService.delete(id, req.user.organization_id);
   }
 
   @Get(':id/stats')
-  async getStats(@Param('id') id: string) {
-    return this.organizationsService.getStats(id);
+  async getStats(@Param('id') id: string, @Req() req: any) {
+    return this.organizationsService.getStats(id, req.user.organization_id);
   }
 
   @Post(':id/apply-template')
-  async applyTemplate(@Param('id') id: string, @Body('template_slug') templateSlug: string) {
-    return this.organizationsService.applyTemplate(id, templateSlug);
+  async applyTemplate(@Param('id') id: string, @Body('template_slug') templateSlug: string, @Req() req: any) {
+    return this.organizationsService.applyTemplate(id, req.user.organization_id, templateSlug);
   }
 }

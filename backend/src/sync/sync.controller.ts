@@ -48,7 +48,7 @@ export class SyncController {
   @Put('config')
   async updateSyncConfig(
     @Req() req: any,
-    @Body() config: Partial<any>
+    @Body() config: Partial<SyncConfig>
   ) {
     const orgId = req.user.organization_id;
     return this.syncService.updateSyncConfig(orgId, config);

@@ -1,6 +1,24 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { SupabaseService } from '../supabase/supabase.service';
 import { SheetRowDto, SyncSheetResponseDto, RowError } from './dto/sync-sheet.dto';
+import {
+  changedProductFields,
+  MERGEABLE_PRODUCT_FIELDS,
+  ProductSnapshot,
+  threeWayMergeProduct,
+} from './three-way-merge';
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const object = value as Record<string, unknown>;
+    return `{${Object.keys(object).sort().map(key =>
+      `${JSON.stringify(key)}:${stableJson(object[key])}`,
+    ).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
 
 export interface InventorySheetRow {
   sku?: string;
@@ -14,6 +32,7 @@ export interface InventorySheetRow {
   barcode?: string;
   brand?: string;
   status?: string;
+  source_row_id?: string;
   [key: string]: any;
 }
 
@@ -43,13 +62,16 @@ export class SyncService {
       created: 0,
       updated: 0,
       deleted: 0,
+      conflicts: 0,
       errors: [],
     };
 
     const seenSkus = new Set<string>();
+    const seenSourceRowIds = new Set<string>();
 
     for (let i = 0; i < rows.length; i++) {
       const row = this.mapRowToProduct(rows[i], config.column_mapping);
+      row.source_row_id = row.source_row_id || rows[i]._sync_source_row_id || rows[i].source_row_id;
       const rowNumber = i + 2; // Excel row number (1-indexed + header)
 
       try {
@@ -60,6 +82,15 @@ export class SyncService {
         }
 
         seenSkus.add(row.sku!.trim());
+        const sourceRowId = String(
+          row.source_row_id || `sku:${row.sku!.trim().toLowerCase()}`,
+        ).trim();
+        if (seenSourceRowIds.has(sourceRowId)) {
+          result.conflicts++;
+          result.errors.push({ row: rowNumber, reason: 'duplicate source_row_id in spreadsheet' });
+          continue;
+        }
+        seenSourceRowIds.add(sourceRowId);
 
         const isDeleted = row.status?.toLowerCase() === 'delete' || 
                           row.status?.toLowerCase() === 'inactive';
@@ -85,47 +116,169 @@ export class SyncService {
           barcode: row.barcode || null,
           brand: row.brand || null,
           is_active: !isDeleted,
-          last_synced_at: new Date().toISOString(),
         };
 
-        // Find existing product
-        const existing = await this.findProductBySku(orgId, row.sku!.trim());
+        const admin = this.supabase.getAdminClient();
+        const { data: syncState, error: stateError } = await admin
+          .from('spreadsheet_sync_state')
+          .select('product_id, base_version, base_snapshot, tombstoned_at')
+          .eq('organization_id', orgId)
+          .eq('source_row_id', sourceRowId)
+          .maybeSingle();
+        if (stateError) throw stateError;
 
-        if (isDeleted && existing) {
-          if (config.auto_delete_products) {
-            await this.supabase.update('products', existing.id, { 
-              is_active: false,
-              last_synced_at: new Date().toISOString(),
-            });
-            result.deleted++;
-          }
-        } else if (existing) {
-          if (config.auto_update_products) {
-            const changed = this.getChangedFields(existing, payload);
-            if (Object.keys(changed).length > 0) {
-              await this.supabase.update('products', existing.id, {
-                ...changed,
-                last_synced_at: new Date().toISOString(),
-              });
-              result.updated++;
-            }
-          }
-        } else {
-          if (config.auto_create_products) {
-            const created = await this.supabase.insert('products', payload);
-            result.created++;
+        const existing = syncState?.product_id
+          ? await this.findProductById(orgId, syncState.product_id)
+          : await this.findProductBySku(orgId, row.sku!.trim());
 
-            // Create initial stock movement
-            if (created && created[0] && payload.quantity_on_hand > 0) {
-              await this.createInitialStockMovement(
-                orgId,
-                warehouseId,
-                created[0].id,
-                payload.quantity_on_hand
-              );
-            }
+        if (syncState?.tombstoned_at) {
+          if (!isDeleted) {
+            await this.recordSyncConflict(
+              admin, orgId, sourceRowId, existing?.id, syncState.base_snapshot,
+              existing ? this.productSnapshot(existing) : {},
+              { ...payload, ...this.spreadsheetSnapshot(row, payload, isDeleted) },
+              ['__tombstone__'],
+            );
+            result.conflicts++;
+            result.errors.push({ row: rowNumber, reason: 'tombstoned row requires explicit restoration' });
           }
+          continue;
         }
+
+        if (!existing) {
+          if (isDeleted && config.auto_delete_products) {
+            await this.saveSyncState(admin, orgId, sourceRowId, null, 0, {}, new Date().toISOString());
+            continue;
+          }
+          if (isDeleted || !config.auto_create_products) continue;
+
+          const created = await this.supabase.insert('products', {
+            ...payload,
+            last_synced_at: new Date().toISOString(),
+          });
+          const product = created?.[0];
+          if (!product) throw new Error('Product insert returned no row');
+          if (payload.quantity_on_hand > 0) {
+            await this.createInitialStockMovement(
+              orgId,
+              warehouseId,
+              product.id,
+              payload.quantity_on_hand,
+            );
+          }
+          await this.saveSyncState(
+            admin,
+            orgId,
+            sourceRowId,
+            product.id,
+            Number(product.sync_version || 1),
+            this.productSnapshot(product),
+            null,
+          );
+          result.created++;
+          continue;
+        }
+
+        if ((isDeleted && !config.auto_delete_products) || (!isDeleted && !config.auto_update_products)) {
+          continue;
+        }
+
+        const currentSnapshot = this.productSnapshot(existing);
+        const baseSnapshot = syncState?.base_snapshot || currentSnapshot;
+        if (!syncState) {
+          await this.saveSyncState(
+            admin,
+            orgId,
+            sourceRowId,
+            existing.id,
+            Number(existing.sync_version || 1),
+            currentSnapshot,
+            null,
+          );
+        }
+
+        const incomingSnapshot = this.spreadsheetSnapshot(row, payload, isDeleted);
+        if (
+          isDeleted &&
+          changedProductFields(baseSnapshot, currentSnapshot).length > 0
+        ) {
+          await this.recordSyncConflict(
+            admin, orgId, sourceRowId, existing.id, baseSnapshot,
+            currentSnapshot, incomingSnapshot, ['__tombstone__'],
+          );
+          result.conflicts++;
+          result.errors.push({ row: rowNumber, reason: 'delete conflicts with newer database changes' });
+          continue;
+        }
+        const merge = threeWayMergeProduct(baseSnapshot, currentSnapshot, incomingSnapshot);
+        if (merge.conflicts.length > 0) {
+          await this.recordSyncConflict(
+            admin, orgId, sourceRowId, existing.id, baseSnapshot,
+            currentSnapshot, incomingSnapshot, merge.conflicts,
+          );
+          result.conflicts++;
+          result.errors.push({
+            row: rowNumber,
+            reason: `concurrent edit conflict: ${merge.conflicts.join(', ')}`,
+          });
+          continue;
+        }
+        if (merge.changedFields.length === 0) {
+          if (
+            !syncState ||
+            Number(syncState.base_version) !== Number(existing.sync_version) ||
+            stableJson(baseSnapshot) !== stableJson(currentSnapshot)
+          ) {
+            await this.saveSyncState(
+              admin,
+              orgId,
+              sourceRowId,
+              existing.id,
+              Number(existing.sync_version || 1),
+              currentSnapshot,
+              null,
+            );
+          }
+          continue;
+        }
+
+        const expectedVersion = Number(existing.sync_version);
+        if (!Number.isSafeInteger(expectedVersion)) {
+          throw new Error('Product sync_version is missing; apply the spreadsheet sync migration');
+        }
+        const changes = Object.fromEntries(
+          merge.changedFields.map(field => [field, merge.merged[field]]),
+        );
+        const { data: updated, error: updateError } = await this.supabase.getClient()
+          .from('products')
+          .update({ ...changes, last_synced_at: new Date().toISOString() })
+          .eq('id', existing.id)
+          .eq('organization_id', orgId)
+          .eq('sync_version', expectedVersion)
+          .select('*')
+          .maybeSingle();
+        if (updateError) throw updateError;
+        if (!updated) {
+          await this.recordSyncConflict(
+            admin, orgId, sourceRowId, existing.id, baseSnapshot,
+            currentSnapshot, incomingSnapshot, ['__version__'],
+          );
+          result.conflicts++;
+          result.errors.push({ row: rowNumber, reason: 'product changed during sync; conflict queued' });
+          continue;
+        }
+
+        await this.saveSyncState(
+          admin,
+          orgId,
+          sourceRowId,
+          updated.id,
+          Number(updated.sync_version),
+          this.productSnapshot(updated),
+          isDeleted ? new Date().toISOString() : null,
+        );
+        if (isDeleted) result.deleted++;
+        else result.updated++;
       } catch (err: any) {
         result.errors.push({ row: rowNumber, reason: err.message || 'Unknown error' });
       }
@@ -157,9 +310,43 @@ export class SyncService {
 
     if (error) throw error;
 
+    const admin = this.supabase.getAdminClient();
+    const { data: states, error: stateError } = await admin
+      .from('spreadsheet_sync_state')
+      .select('product_id, source_row_id')
+      .eq('organization_id', orgId);
+    if (stateError) throw stateError;
+    const stateByProduct = new Map<string, string>(
+      (states || []).filter(state => state.product_id)
+        .map(state => [state.product_id, state.source_row_id]),
+    );
+    const missingStates = (products || [])
+      .filter(product => !stateByProduct.has(product.id))
+      .map(product => {
+        const sourceRowId = `sku:${String(product.sku).toLowerCase()}`;
+        stateByProduct.set(product.id, sourceRowId);
+        return {
+          organization_id: orgId,
+          source_row_id: sourceRowId,
+          product_id: product.id,
+          base_version: Number(product.sync_version || 1),
+          base_snapshot: this.productSnapshot(product),
+          tombstoned_at: null,
+        };
+      });
+    if (missingStates.length > 0) {
+      const { error: seedError } = await admin.from('spreadsheet_sync_state')
+        .upsert(missingStates, {
+          onConflict: 'organization_id,source_row_id',
+          ignoreDuplicates: true,
+        });
+      if (seedError) throw seedError;
+    }
+
     // Map products to sheet rows based on column mapping
     return products.map(product => {
       const row: Record<string, any> = {};
+      const sourceRowId = stateByProduct.get(product.id) || `sku:${String(product.sku).toLowerCase()}`;
       
       for (const [field, column] of Object.entries(config.column_mapping)) {
         const colKey = typeof column === 'string' ? column : String(column);
@@ -185,6 +372,12 @@ export class SyncService {
           case 'quantity':
             row[colKey] = product.quantity_on_hand;
             break;
+          case 'source_row_id':
+            row[colKey] = sourceRowId;
+            break;
+          case 'base_version':
+            row[colKey] = product.sync_version;
+            break;
           case 'min_stock':
             row[colKey] = product.min_stock_level;
             break;
@@ -198,7 +391,9 @@ export class SyncService {
             row[colKey] = product[field] || '';
         }
       }
-      
+
+      row._sync_source_row_id = sourceRowId;
+      row._sync_base_version = product.sync_version;
       return row;
     });
   }
@@ -221,14 +416,15 @@ export class SyncService {
   /**
    * Update sync configuration
    */
-  async updateSyncConfig(orgId: string, config: Partial<any>): Promise<any> {
+  async updateSyncConfig(orgId: string, config: Partial<SyncConfig>): Promise<any> {
     const existing = await this.getSyncConfig(orgId);
 
     if (existing) {
       const { data, error } = await this.supabase.getClient()
         .from('sheet_sync_configs')
-        .update(config)
+        .update({ ...config, organization_id: orgId })
         .eq('id', existing.id)
+        .eq('organization_id', orgId)
         .select()
         .single();
 
@@ -238,8 +434,8 @@ export class SyncService {
       const { data, error } = await this.supabase.getClient()
         .from('sheet_sync_configs')
         .insert({
-          organization_id: orgId,
           ...config,
+          organization_id: orgId,
         })
         .select()
         .single();
@@ -350,21 +546,94 @@ export class SyncService {
     return created?.[0]?.id;
   }
 
-  private getChangedFields(existing: any, payload: any): Record<string, any> {
-    const changed: Record<string, any> = {};
-    const fields = ['name', 'category_id', 'unit', 'cost_price', 'selling_price', 
-                    'quantity_on_hand', 'min_stock_level', 'barcode', 'brand', 'is_active'];
+  private spreadsheetSnapshot(
+    row: InventorySheetRow,
+    payload: Record<string, any>,
+    isDeleted: boolean,
+  ): ProductSnapshot {
+    const snapshot: ProductSnapshot = {};
+    if (row.name !== undefined) snapshot.name = payload.name;
+    if (row.category !== undefined) snapshot.category_id = payload.category_id;
+    if (row.unit !== undefined) snapshot.unit = payload.unit;
+    if (row.cost_price !== undefined) snapshot.cost_price = payload.cost_price;
+    if (row.selling_price !== undefined) snapshot.selling_price = payload.selling_price;
+    if (row.min_stock !== undefined) snapshot.min_stock_level = payload.min_stock_level;
+    if (row.barcode !== undefined) snapshot.barcode = payload.barcode;
+    if (row.brand !== undefined) snapshot.brand = payload.brand;
+    if (row.quantity !== undefined) snapshot.quantity_on_hand = payload.quantity_on_hand;
+    if (isDeleted) snapshot.is_active = false;
+    else if (row.status !== undefined) snapshot.is_active = true;
+    return snapshot;
+  }
 
-    for (const field of fields) {
-      const existingVal = existing[field];
-      const payloadVal = payload[field];
-      
-      if (String(existingVal ?? '') !== String(payloadVal ?? '')) {
-        changed[field] = payloadVal;
-      }
-    }
+  private productSnapshot(product: Record<string, any>): ProductSnapshot {
+    return Object.fromEntries(
+      MERGEABLE_PRODUCT_FIELDS.map(field => [field, product[field]]),
+    ) as ProductSnapshot;
+  }
 
-    return changed;
+  private async findProductById(orgId: string, id: string): Promise<any> {
+    const { data, error } = await this.supabase.getClient()
+      .from('products')
+      .select('*')
+      .eq('organization_id', orgId)
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  private async saveSyncState(
+    admin: any,
+    organizationId: string,
+    sourceRowId: string,
+    productId: string | null,
+    baseVersion: number,
+    baseSnapshot: ProductSnapshot,
+    tombstonedAt: string | null,
+  ): Promise<void> {
+    const { error } = await admin.from('spreadsheet_sync_state').upsert({
+      organization_id: organizationId,
+      source_row_id: sourceRowId,
+      product_id: productId,
+      base_version: baseVersion,
+      base_snapshot: baseSnapshot,
+      tombstoned_at: tombstonedAt,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'organization_id,source_row_id' });
+    if (error) throw error;
+  }
+
+  private async recordSyncConflict(
+    admin: any,
+    organizationId: string,
+    sourceRowId: string,
+    productId: string | undefined,
+    baseSnapshot: ProductSnapshot,
+    databaseSnapshot: ProductSnapshot,
+    spreadsheetSnapshot: ProductSnapshot,
+    conflictingFields: string[],
+  ): Promise<void> {
+    const fields = [...conflictingFields].sort();
+    const conflictHash = createHash('sha256').update(stableJson({
+      organizationId,
+      sourceRowId,
+      baseSnapshot,
+      databaseSnapshot,
+      spreadsheetSnapshot,
+      fields,
+    })).digest('hex');
+    const { error } = await admin.from('spreadsheet_sync_conflicts').upsert({
+      organization_id: organizationId,
+      source_row_id: sourceRowId,
+      product_id: productId || null,
+      base_snapshot: baseSnapshot,
+      database_snapshot: databaseSnapshot,
+      spreadsheet_snapshot: spreadsheetSnapshot,
+      conflicting_fields: fields,
+      conflict_hash: conflictHash,
+    }, { onConflict: 'conflict_hash', ignoreDuplicates: true });
+    if (error) throw error;
   }
 
   private async createInitialStockMovement(

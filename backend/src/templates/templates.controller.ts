@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, Req, UseGuards } from '@nestjs/common';
 import { TemplatesService, CreateTemplateDto } from './templates.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -7,40 +7,40 @@ export class TemplatesController {
   constructor(private readonly templatesService: TemplatesService) {}
 
   @Get()
-  async findAll(@Query('industry_type') industryType?: string) {
-    return this.templatesService.findAll(industryType);
+  async findAll(@Req() req: any, @Query('industry_type') industryType?: string) {
+    return this.templatesService.findAll(req.user.organization_id, industryType);
   }
 
   @Get(':id')
-  async findById(@Param('id') id: string) {
-    return this.templatesService.findById(id);
+  async findById(@Param('id') id: string, @Req() req: any) {
+    return this.templatesService.findById(req.user.organization_id, id);
   }
 
   @Get('slug/:slug')
-  async findBySlug(@Param('slug') slug: string) {
-    return this.templatesService.getTemplateWithSheetMapping(slug);
+  async findBySlug(@Param('slug') slug: string, @Req() req: any) {
+    return this.templatesService.getTemplateWithSheetMapping(req.user.organization_id, slug);
   }
 
   @Get(':slug/sheet-template')
-  async generateSheetTemplate(@Param('slug') slug: string) {
-    return this.templatesService.generateSheetTemplate(slug);
+  async generateSheetTemplate(@Param('slug') slug: string, @Req() req: any) {
+    return this.templatesService.generateSheetTemplate(req.user.organization_id, slug);
   }
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  async create(@Body() dto: CreateTemplateDto) {
-    return this.templatesService.create(dto);
+  async create(@Body() dto: CreateTemplateDto, @Req() req: any) {
+    return this.templatesService.create(req.user.organization_id, dto);
   }
 
   @Put(':id')
   @UseGuards(JwtAuthGuard)
-  async update(@Param('id') id: string, @Body() dto: Partial<CreateTemplateDto>) {
-    return this.templatesService.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: Partial<CreateTemplateDto>, @Req() req: any) {
+    return this.templatesService.update(req.user.organization_id, id, dto);
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
-  async delete(@Param('id') id: string) {
-    return this.templatesService.delete(id);
+  async delete(@Param('id') id: string, @Req() req: any) {
+    return this.templatesService.delete(req.user.organization_id, id);
   }
 }

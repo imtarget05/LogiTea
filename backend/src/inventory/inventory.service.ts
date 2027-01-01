@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 
 export interface StockMovementDto {
@@ -141,19 +141,35 @@ export class InventoryService {
    * Adjust stock quantity
    */
   async adjust(orgId: string, dto: StockAdjustmentDto, userId: string): Promise<any> {
+    if (!Number.isFinite(dto.new_quantity) || dto.new_quantity < 0) {
+      throw new BadRequestException('new_quantity must be a finite non-negative number');
+    }
+    if (dto.variant_id) {
+      throw new BadRequestException('Variant-specific adjustments are not supported by the stock ledger');
+    }
+
     const product = await this.getProduct(orgId, dto.product_id);
     if (!product) throw new NotFoundException('Product not found');
+    const warehouse = await this.getWarehouse(orgId, dto.warehouse_id);
+    if (!warehouse) throw new NotFoundException('Warehouse not found');
 
-    const difference = dto.new_quantity - product.quantity_on_hand;
-
-    return this.createMovement(orgId, {
-      warehouse_id: dto.warehouse_id,
-      product_id: dto.product_id,
-      variant_id: dto.variant_id,
-      movement_type: 'ADJUSTMENT',
-      quantity: Math.abs(difference),
-      notes: dto.reason || 'Stock adjustment',
-    }, userId);
+    const { data, error } = await this.supabase.getAdminClient().rpc('adjust_inventory_stock', {
+      p_organization_id: orgId,
+      p_warehouse_id: dto.warehouse_id,
+      p_product_id: dto.product_id,
+      p_user_id: userId,
+      p_expected_quantity: product.quantity_on_hand,
+      p_new_quantity: dto.new_quantity,
+      p_reason: dto.reason || 'Stock adjustment',
+    });
+    if (error?.code === '40001') {
+      throw new ConflictException('Stock changed concurrently; reload before applying the adjustment');
+    }
+    if (error?.code === 'P0002') {
+      throw new NotFoundException('Product, warehouse, or user not found in this organization');
+    }
+    if (error) throw error;
+    return Array.isArray(data) ? data[0] || null : data;
   }
 
   /**
@@ -266,7 +282,7 @@ export class InventoryService {
     // Total stock value
     const { data: products } = await this.supabase.getClient()
       .from('products')
-      .select('quantity_on_hand, cost_price, selling_price')
+      .select('quantity_on_hand, cost_price, selling_price, min_stock_level')
       .eq('organization_id', orgId)
       .eq('is_active', true);
 

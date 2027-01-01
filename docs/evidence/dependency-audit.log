@@ -1,0 +1,268 @@
+# npm audit report
+
+@nestjs/core  <=11.1.17
+Severity: moderate
+Depends on vulnerable versions of @nestjs/platform-express
+@nestjs/core Improperly Neutralizes Special Elements in Output Used by a Downstream Component ('Injection') - https://github.com/advisories/GHSA-36xv-jgw5-4q75
+fix available via `npm audit fix --force`
+Will install @nestjs/core@12.8.0, which is a breaking change
+node_modules/@nestjs/core
+  @nestjs/platform-express  <=11.1.14 || 12.0.0-alpha.0 - 12.0.0-alpha.7
+  Depends on vulnerable versions of @nestjs/core
+  Depends on vulnerable versions of body-parser
+  Depends on vulnerable versions of multer
+  node_modules/@nestjs/platform-express
+  @nestjs/schedule  <=4.1.2
+  Depends on vulnerable versions of @nestjs/core
+  Depends on vulnerable versions of uuid
+  node_modules/@nestjs/schedule
+  @nestjs/swagger  <=11.2.6 || 12.0.0-alpha.0 - 12.0.0-alpha.2
+  Depends on vulnerable versions of @nestjs/core
+  Depends on vulnerable versions of js-yaml
+  Depends on vulnerable versions of lodash
+  node_modules/@nestjs/swagger
+  @nestjs/throttler  <=6.3.0
+  Depends on vulnerable versions of @nestjs/core
+  node_modules/@nestjs/throttler
+
+basic-ftp  <=6.2.3
+Severity: high
+basic-ftp: Quadratic-time CPU denial of service in Client.list() Unix directory-listing parser (RE_LINE backtracking) - https://github.com/advisories/GHSA-c475-qrg2-pj4r
+basic-ftp: Uncaught TypeError in MLSD directory-listing parser via __proto__ fact name causes DoS in Client.list() - https://github.com/advisories/GHSA-5pm8-86m8-9m6r
+basic-ftp: Uncaught exception crashes the Node.js process when a password (or resumed-download path) contains CR/LF - https://github.com/advisories/GHSA-r4jh-29pc-gfqr
+fix available via `npm audit fix`
+node_modules/basic-ftp
+  get-uri  5.0.0 - 6.0.5 || 7.0.0 - 8.0.1
+  Depends on vulnerable versions of basic-ftp
+  node_modules/pac-proxy-agent/node_modules/get-uri
+
+body-parser  <=1.20.8
+Severity: high
+body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement - https://github.com/advisories/GHSA-v422-hmwv-36x6
+body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body - https://github.com/advisories/GHSA-27r3-jxmh-p828
+fix available via `npm audit fix --force`
+Will install @nestjs/platform-express@12.8.0, which is a breaking change
+node_modules/body-parser
+
+brace-expansion  <=1.1.20 || 2.0.0 - 2.1.6
+Severity: high
+brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash - https://github.com/advisories/GHSA-mh99-v99m-4gvg
+brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash - https://github.com/advisories/GHSA-mh99-v99m-4gvg
+brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation - https://github.com/advisories/GHSA-rgw5-rvv9-x895
+brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation - https://github.com/advisories/GHSA-rgw5-rvv9-x895
+brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service - https://github.com/advisories/GHSA-q2hr-2g5m-vwhr
+brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service - https://github.com/advisories/GHSA-q2hr-2g5m-vwhr
+brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion - https://github.com/advisories/GHSA-qhr7-859c-m2p7
+brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion - https://github.com/advisories/GHSA-qhr7-859c-m2p7
+brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion - https://github.com/advisories/GHSA-6j4f-fj2g-mc7p
+brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion - https://github.com/advisories/GHSA-6j4f-fj2g-mc7p
+fix available via `npm audit fix`
+node_modules/archiver/node_modules/brace-expansion
+node_modules/brace-expansion
+
+extract-zip  *
+Severity: high
+extract-zip unvalidated symlink path traversal - https://github.com/advisories/GHSA-jmr9-qjv8-65gv
+extract-zip allows arbitrary file writes through symlink archive entries - https://github.com/advisories/GHSA-7pqw-9j4j-h8q3
+fix available via `npm audit fix --force`
+Will install puppeteer@26.3.0, which is a breaking change
+node_modules/extract-zip
+  @puppeteer/browsers  <=2.13.2
+  Depends on vulnerable versions of extract-zip
+  Depends on vulnerable versions of tar-fs
+  node_modules/@puppeteer/browsers
+    puppeteer  18.2.0 - 24.43.1
+    Depends on vulnerable versions of @puppeteer/browsers
+    Depends on vulnerable versions of puppeteer-core
+    node_modules/puppeteer
+    puppeteer-core  11.0.0 - 24.43.1
+    Depends on vulnerable versions of @puppeteer/browsers
+    Depends on vulnerable versions of ws
+    node_modules/puppeteer-core
+
+file-type  13.0.0 - 21.3.1
+Severity: moderate
+file-type affected by infinite loop in ASF parser on malformed input with zero-size sub-header - https://github.com/advisories/GHSA-5v7r-6r5c-r473
+file-type: ZIP Decompression Bomb DoS via [Content_Types].xml entry - https://github.com/advisories/GHSA-j47w-4g3g-c36v
+fix available via `npm audit fix`
+node_modules/file-type
+  @nestjs/common  10.4.16 - 10.4.22 || 11.0.16 - 11.1.16 || 12.0.0-alpha.0 - 12.0.0-alpha.7
+  Depends on vulnerable versions of file-type
+  node_modules/@nestjs/common
+
+ip-address  <=10.7.3
+Severity: moderate
+ip-address: Address6.isLinkLocal() recognizes fe80::/64 rather than fe80::/10, allowing SSRF and trust-boundary bypass to on-link hosts - https://github.com/advisories/GHSA-rpw4-54j3-4h4q
+ip-address: no classifier recognizes the NAT64 local-use range 64:ff9b:1::/48, allowing SSRF and trust-boundary bypass - https://github.com/advisories/GHSA-2vr4-cq9g-pvrc
+ip-address: isInSubnet() and isHostInSubnet() compare addresses of different families as if they shared an address space, allowing an allowlist check to admit an address outside its range - https://github.com/advisories/GHSA-j6r3-76f7-8jcv
+ip-address: Address6 builds a parse diagnostic proportional to the input with no length bound, allowing a single long string to stall or crash the process - https://github.com/advisories/GHSA-h3mg-xc3c-68pw
+ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process - https://github.com/advisories/GHSA-rxp7-6hxx-x8q5
+fix available via `npm audit fix`
+node_modules/ip-address
+
+js-yaml  4.0.0 - 4.3.2
+Severity: high
+js-yaml has prototype pollution in merge (<<) - https://github.com/advisories/GHSA-mh29-5h37-fv8m
+JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases - https://github.com/advisories/GHSA-h67p-54hq-rp68
+js-yaml: YAML merge-key chains can force quadratic CPU consumption - https://github.com/advisories/GHSA-52cp-r559-cp3m
+JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported - https://github.com/advisories/GHSA-5p4m-2wfm-xmqj
+js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources - https://github.com/advisories/GHSA-2883-xcg3-v3hh
+js-yaml: Uncontrolled Resource Consumption - https://github.com/advisories/GHSA-2xrw-5p2q-h55j
+fix available via `npm audit fix --force`
+Will install @nestjs/swagger@12.2.0, which is a breaking change
+node_modules/js-yaml
+
+lodash  4.0.0 - 4.17.23
+Severity: high
+lodash vulnerable to Code Injection via `_.template` imports key names - https://github.com/advisories/GHSA-r5fr-rjxr-66jc
+Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions - https://github.com/advisories/GHSA-xxjr-mmjv-4gpg
+fix available via `npm audit fix --force`
+Will install @nestjs/swagger@12.2.0, which is a breaking change
+node_modules/lodash
+  @nestjs/config  1.1.6 - 4.0.3
+  Depends on vulnerable versions of lodash
+  node_modules/@nestjs/config
+
+multer  <=2.4.0
+Severity: high
+Multer vulnerable to Denial of Service via incomplete cleanup - https://github.com/advisories/GHSA-xf7r-hgr6-v32p
+Multer vulnerable to Denial of Service via resource exhaustion - https://github.com/advisories/GHSA-v52c-386h-88mc
+Multer Vulnerable to Denial of Service via Uncontrolled Recursion - https://github.com/advisories/GHSA-5528-5vmv-3xc2
+Multer vulnerable to Denial of Service via deeply nested field names - https://github.com/advisories/GHSA-72gw-mp4g-v24j
+Multer vulnerable to Denial of Service via incomplete cleanup of aborted uploads - https://github.com/advisories/GHSA-3p4h-7m6x-2hcm
+multer vulnerable to Denial of Service via crafted multipart field names - https://github.com/advisories/GHSA-wc9g-mqfw-jrwm
+multer vulnerable to file size limit bypass via async fileFilter race condition - https://github.com/advisories/GHSA-qvfw-j98x-7q72
+multer vulnerable to Denial of Service via oversized array index in field names - https://github.com/advisories/GHSA-535w-7cp7-47q4
+multer vulnerable to Denial of Service via a pending asynchronous fileFilter after request teardown - https://github.com/advisories/GHSA-q7qp-rjg7-q26m
+fix available via `npm audit fix --force`
+Will install @nestjs/platform-express@12.8.0, which is a breaking change
+node_modules/multer
+
+proxy-addr  1.1.0 - 2.0.7
+Severity: critical
+proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet - https://github.com/advisories/GHSA-jqcg-44mw-7w3h
+fix available via `npm audit fix`
+node_modules/proxy-addr
+
+qs  2.2.5 - 6.16.0
+Severity: moderate
+qs has a remotely triggerable DoS: qs.stringify crashes with TypeError on null/undefined entries in comma-format arrays when encodeValuesOnly is set - https://github.com/advisories/GHSA-q8mj-m7cp-5q26
+qs array-limit bypass via bracket-key comma parsing - https://github.com/advisories/GHSA-x5fp-wj9c-mxmx
+qs: Denial of Service via Attacker Controlled isBuffer - https://github.com/advisories/GHSA-4mjr-xmp4-gh2g
+qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS) - https://github.com/advisories/GHSA-6pq8-jhm2-2vcw
+fix available via `npm audit fix`
+node_modules/qs
+
+semver  6.0.0 - 6.3.1 || 7.0.0 - 7.8.5
+Severity: moderate
+node-semver has Regular Expression Denial of Service (ReDoS) in range parsing - https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+node-semver has Regular Expression Denial of Service (ReDoS) in range parsing - https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+fix available via `npm audit fix`
+node_modules/bcrypt/node_modules/make-dir/node_modules/semver
+node_modules/semver
+
+tar  <=8.2.0
+Severity: critical
+node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal - https://github.com/advisories/GHSA-34x7-hfp2-rc4v
+node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization - https://github.com/advisories/GHSA-8qq5-rm4j-mr97
+Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction - https://github.com/advisories/GHSA-83g3-92jg-28cx
+tar has Hardlink Path Traversal via Drive-Relative Linkpath - https://github.com/advisories/GHSA-qffp-2rhf-9h96
+node-tar Symlink Path Traversal via Drive-Relative Linkpath - https://github.com/advisories/GHSA-9ppj-qmqm-q256
+Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS - https://github.com/advisories/GHSA-r6q2-hw4h-h46w
+node-tar applies PAX size override to intermediary GNU long-name/long-link headers, causing tar parser interpretation differential (file smuggling) - https://github.com/advisories/GHSA-vmf3-w455-68vh
+node-tar: Process crash via PAX numeric path type confusion - https://github.com/advisories/GHSA-w8wr-v893-vjvp
+node-tar: Decompression/parse DoS via unlimited input - https://github.com/advisories/GHSA-23hp-3jrh-7fpw
+node-tar: Negative tar entry size causes infinite loop in archive replace - https://github.com/advisories/GHSA-8x88-c5mf-7j5w
+node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records - https://github.com/advisories/GHSA-gvwx-54wh-qm9j
+node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection - https://github.com/advisories/GHSA-r292-9mhp-454m
+node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check) - https://github.com/advisories/GHSA-mhqm-9wj8-w7r4
+node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential - https://github.com/advisories/GHSA-hqgx-p3r3-2cfg
+node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory - https://github.com/advisories/GHSA-gvrf-jx37-rjv5
+node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes - https://github.com/advisories/GHSA-wpwg-r92p-fjjh
+node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies - https://github.com/advisories/GHSA-qv2w-fc3h-pm27
+node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite → npm postinstall RCE on Windows) - https://github.com/advisories/GHSA-mpg7-vg3p-wc3m
+node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation - https://github.com/advisories/GHSA-ffhw-4r4q-5cwv
+node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping - https://github.com/advisories/GHSA-7c32-79xj-j3jp
+node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth — uncatchable OOM process kill - https://github.com/advisories/GHSA-xm6h-2993-3ch9
+node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound - https://github.com/advisories/GHSA-9hmx-4f52-v64x
+node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS - https://github.com/advisories/GHSA-5qxq-cgm8-6j7r
+node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS - https://github.com/advisories/GHSA-343g-5v7x-x325
+node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio - https://github.com/advisories/GHSA-9239-v992-p74f
+node-tar does not consume GNU oldgnu sparse (typeflag 'S') continuation blocks, causing an entry-framing differential - https://github.com/advisories/GHSA-hjrx-998g-jwmr
+node-tar: PAX record key with leading whitespace is honored by GNU tar but ignored by node-tar, causing an entry-name differential - https://github.com/advisories/GHSA-9pfw-68pj-348w
+node-tar: A header with a checksum of 8 digits fails, so the parser reads the body of the entry as headers and shows entries that other tar programs do not show - https://github.com/advisories/GHSA-2h56-6pjq-xv8m
+node-tar: Oversized PAX header is silently ignored, causing a parser differential that hides archive entries from other tar implementations - https://github.com/advisories/GHSA-5mp5-f8vr-fwgg
+node-tar: After a header the parser refuses, its body is read as headers and its PAX fields go to the next entry - https://github.com/advisories/GHSA-qm2x-gh7j-rqqf
+node-tar ignores the ustar path prefix when the version field isn't '00', unlike GNU tar and Python - https://github.com/advisories/GHSA-8282-h5g3-523j
+node-tar prefers a PAX path over a preceding GNU long name, unlike Python tarfile - https://github.com/advisories/GHSA-844h-fxvq-x544
+node-tar: Trailing-slash regular-file header coerced to Directory discards native size, smuggling body bytes as extra entries past GNU tar - https://github.com/advisories/GHSA-p4w4-63wp-74wq
+node-tar: Archive paths of repeated `c:` roots cost quadratic CPU on extraction - https://github.com/advisories/GHSA-fv35-hr65-fh5c
+node-tar: Windows Drive Root Bypasses preservePaths False in PackBase.#finish() via Post-Strip winchars.decode() - https://github.com/advisories/GHSA-q375-c72j-q2hj
+fix available via `npm audit fix`
+node_modules/tar
+  @mapbox/node-pre-gyp  <=1.0.11
+  Depends on vulnerable versions of tar
+  node_modules/bcrypt/node_modules/@mapbox/node-pre-gyp
+
+tar-fs  3.0.0 - 3.1.0
+Severity: high
+tar-fs has a symlink validation bypass if destination directory is predictable with a specific tarball - https://github.com/advisories/GHSA-vj76-c3g6-qr5v
+tar-fs can extract outside the specified dir with a specific tarball - https://github.com/advisories/GHSA-8cj5-5rvv-wf4v
+tar-fs Vulnerable to Link Following and Path Traversal via Extracting a Crafted tar File - https://github.com/advisories/GHSA-pq67-2wwv-3xjx
+fix available via `npm audit fix --force`
+Will install puppeteer@26.3.0, which is a breaking change
+node_modules/tar-fs
+
+unzipper  <=0.12.4
+Severity: high
+unzipper: Zip Slip Arbitrary File Write via Sibling-Prefix Path Validation Bypass - https://github.com/advisories/GHSA-2756-j7rr-9464
+fix available via `npm audit fix --force`
+Will install exceljs@3.4.0, which is a breaking change
+node_modules/unzipper
+  exceljs  >=1.8.0
+  Depends on vulnerable versions of unzipper
+  Depends on vulnerable versions of uuid
+  node_modules/exceljs
+
+uuid  <11.1.1
+Severity: moderate
+uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided - https://github.com/advisories/GHSA-w5hq-g745-h8pq
+fix available via `npm audit fix --force`
+Will install uuid@14.0.3, which is a breaking change
+node_modules/@nestjs/schedule/node_modules/uuid
+node_modules/exceljs/node_modules/uuid
+node_modules/uuid
+  gaxios  6.4.0 - 6.7.1
+  Depends on vulnerable versions of uuid
+  node_modules/gcp-metadata/node_modules/gaxios
+  node_modules/google-auth-library/node_modules/gaxios
+  node_modules/googleapis-common/node_modules/gaxios
+  node_modules/gtoken/node_modules/gaxios
+  googleapis-common  <=7.2.0
+  Depends on vulnerable versions of uuid
+  node_modules/googleapis-common
+    googleapis  33.0.0 - 149.0.0
+    Depends on vulnerable versions of googleapis-common
+    node_modules/googleapis
+
+ws  8.0.0 - 8.23.3
+Severity: high
+ws affected by a DoS when handling a request with many HTTP headers - https://github.com/advisories/GHSA-3h5v-q93c-6h6q
+ws: Uninitialized memory disclosure - https://github.com/advisories/GHSA-58qx-3vcg-4xpx
+ws: Memory exhaustion DoS from tiny fragments and data chunks - https://github.com/advisories/GHSA-96hv-2xvq-fx4p
+ws: Memory exhaustion DoS via unbounded automatic pong responses - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+ws: Memory exhaustion DoS via retained backing buffers - https://github.com/advisories/GHSA-rx28-c24h-x234
+ws: DoS via uncaught TypeError when parsing WebSocket frames - https://github.com/advisories/GHSA-w7p6-25gg-jppr
+ws: DoS via unaborted decompression after payload limit exceeded - https://github.com/advisories/GHSA-8862-65x6-997w
+ws: DoS via event loop blocking when parsing WebSocket frames - https://github.com/advisories/GHSA-25qv-j4h4-x525
+fix available via `npm audit fix --force`
+Will install puppeteer@26.3.0, which is a breaking change
+node_modules/ws
+
+33 vulnerabilities (12 moderate, 19 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force

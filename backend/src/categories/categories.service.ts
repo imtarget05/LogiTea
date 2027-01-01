@@ -24,8 +24,11 @@ export interface UpdateCategoryDto {
 export class CategoriesService {
   constructor(private supabase: SupabaseService) {}
 
-  async create(dto: CreateCategoryDto): Promise<any> {
-    const category = await this.supabase.insert('categories', dto);
+  async create(orgId: string, dto: CreateCategoryDto): Promise<any> {
+    const category = await this.supabase.insert('categories', {
+      ...dto,
+      organization_id: orgId,
+    });
     if (!category || category.length === 0) {
       throw new Error('Failed to create category');
     }
@@ -48,7 +51,7 @@ export class CategoriesService {
     return data || [];
   }
 
-  async findById(id: string): Promise<any> {
+  async findById(id: string, orgId: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('categories')
       .select(`
@@ -57,6 +60,7 @@ export class CategoriesService {
         children:categories!parent_id(id, name)
       `)
       .eq('id', id)
+      .eq('organization_id', orgId)
       .maybeSingle();
 
     if (error) throw error;
@@ -64,11 +68,12 @@ export class CategoriesService {
     return data;
   }
 
-  async update(id: string, dto: UpdateCategoryDto): Promise<any> {
+  async update(id: string, orgId: string, dto: UpdateCategoryDto): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('categories')
       .update(dto)
       .eq('id', id)
+      .eq('organization_id', orgId)
       .select()
       .single();
 
@@ -77,11 +82,12 @@ export class CategoriesService {
     return data;
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, orgId: string): Promise<void> {
     const { error } = await this.supabase.getClient()
       .from('categories')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('organization_id', orgId);
 
     if (error) throw error;
   }

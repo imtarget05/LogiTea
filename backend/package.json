@@ -73,5 +73,8 @@
     "collectCoverageFrom": ["**/*.(t|j)s"],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": "2.0.3"
   }
 }

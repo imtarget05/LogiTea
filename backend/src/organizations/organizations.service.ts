@@ -22,19 +22,26 @@ export class OrganizationsService {
   constructor(private supabase: SupabaseService) {}
 
   async create(dto: CreateOrganizationDto, userId: string): Promise<any> {
-    // Check if slug already exists
-    const existing = await this.findBySlug(dto.slug);
-    if (existing) {
-      throw new ConflictException(`Slug '${dto.slug}' already exists`);
+    let org: any;
+    try {
+      org = await this.supabase.insert('organizations', {
+        name: dto.name,
+        slug: dto.slug,
+        industry_type: dto.industry_type || 'RETAIL',
+        logo_url: dto.logo_url,
+        settings: dto.settings || {},
+      });
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === '23505'
+      ) {
+        throw new ConflictException(`Slug '${dto.slug}' already exists`);
+      }
+      throw error;
     }
-
-    const org = await this.supabase.insert('organizations', {
-      name: dto.name,
-      slug: dto.slug,
-      industry_type: dto.industry_type || 'RETAIL',
-      logo_url: dto.logo_url,
-      settings: dto.settings || {},
-    });
 
     if (!org || org.length === 0) {
       throw new Error('Failed to create organization');
@@ -57,21 +64,23 @@ export class OrganizationsService {
     return org[0];
   }
 
-  async findAll(): Promise<any[]> {
+  async findAll(orgId: string): Promise<any[]> {
     const { data, error } = await this.supabase.getClient()
       .from('organizations')
       .select('*')
+      .eq('id', orgId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
     return data || [];
   }
 
-  async findById(id: string): Promise<any> {
+  async findById(id: string, orgId: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('organizations')
       .select('*')
       .eq('id', id)
+      .eq('id', orgId)
       .maybeSingle();
 
     if (error) throw error;
@@ -79,22 +88,24 @@ export class OrganizationsService {
     return data;
   }
 
-  async findBySlug(slug: string): Promise<any> {
+  async findBySlug(slug: string, orgId: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('organizations')
       .select('*')
       .eq('slug', slug)
+      .eq('id', orgId)
       .maybeSingle();
 
     if (error) throw error;
     return data;
   }
 
-  async update(id: string, dto: UpdateOrganizationDto): Promise<any> {
+  async update(id: string, orgId: string, dto: UpdateOrganizationDto): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('organizations')
       .update(dto)
       .eq('id', id)
+      .eq('id', orgId)
       .select()
       .single();
 
@@ -103,17 +114,19 @@ export class OrganizationsService {
     return data;
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, orgId: string): Promise<void> {
+    await this.findById(id, orgId);
     const { error } = await this.supabase.getClient()
       .from('organizations')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('id', orgId);
 
     if (error) throw error;
   }
 
-  async getStats(orgId: string): Promise<any> {
-    const org = await this.findById(orgId);
+  async getStats(id: string, orgId: string): Promise<any> {
+    const org = await this.findById(id, orgId);
     
     // Count products
     const { count: productCount } = await this.supabase.getClient()
@@ -155,18 +168,20 @@ export class OrganizationsService {
     };
   }
 
-  async applyTemplate(orgId: string, templateSlug: string): Promise<any> {
+  async applyTemplate(id: string, orgId: string, templateSlug: string): Promise<any> {
+    await this.findById(id, orgId);
     const { data: template, error } = await this.supabase.getClient()
       .from('inventory_templates')
       .select('*')
       .eq('slug', templateSlug)
+      .or(`is_public.eq.true,organization_id.eq.${orgId}`)
       .maybeSingle();
 
     if (error) throw error;
     if (!template) throw new NotFoundException('Template not found');
 
     // Update organization industry type
-    await this.update(orgId, {
+    await this.update(id, orgId, {
       settings: { 
         applied_template: templateSlug,
         applied_at: new Date().toISOString(),
@@ -189,7 +204,8 @@ export class OrganizationsService {
     await this.supabase.getClient()
       .from('inventory_templates')
       .update({ usage_count: template.usage_count + 1 })
-      .eq('id', template.id);
+      .eq('id', template.id)
+      .or(`is_public.eq.true,organization_id.eq.${orgId}`);
 
     return { success: true, template: template.name };
   }
