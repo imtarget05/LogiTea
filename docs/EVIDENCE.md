@@ -6,8 +6,8 @@
 - Base branch: `main`
 - Base SHA: `158a89451c5cbae2c880640b944e7406d09606dd`
 - Feature branch: `feat/auth-tenant-stock-safety`
-- Starting branch HEAD was the base SHA; implementation is in the feature branch.
-- No PR has been opened.
+- Tested source HEAD: `e553a19944a6567c5f32b7642d037f8aa4b5730b`
+- Review PR: [#1](https://github.com/imtarget05/LogiTea/pull/1), open; not merged.
 
 ## Commands and observed results
 

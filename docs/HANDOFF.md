@@ -3,8 +3,8 @@
 - Repository: https://github.com/imtarget05/LogiTea
 - Base SHA: `158a89451c5cbae2c880640b944e7406d09606dd`
 - Branch: `feat/auth-tenant-stock-safety`
-- Starting branch HEAD was the base SHA; the verified implementation and
-  handoff docs are currently in the uncommitted feature worktree.
+- Verified source HEAD: `e553a19944a6567c5f32b7642d037f8aa4b5730b`
+- Review PR: [#1](https://github.com/imtarget05/LogiTea/pull/1), open; not merged.
 - Scope: fail-closed authentication, current profile/role/org JWT validation,
   tenant-scoped service access, user-administration role gate, atomic stock
   adjustment, spreadsheet version/conflict handling, and owner-role escalation
@@ -22,10 +22,10 @@
 - Integrations: no live Supabase, Google Sheets, customer data, payment
   services, deploy, or paid resources. Scheduled global sheet sync is disabled
   pending tenant-specific configuration.
-- PR: none opened. SupportDesk #4/#5 are unrelated and remain Copilot-owned.
+- Repo-specific `PLAN.md`: not present in the checkout.
+- SupportDesk #4/#5 are unrelated and remain Copilot-owned.
 - AI assistance: source/tests/docs were AI-assisted; owner review remains
   required.
-- Repo-specific `PLAN.md`: not present in the checkout.
 - Next action: run migration and tenant-isolation tests against an isolated
   full Supabase-compatible schema. Address dependency advisories in a separately
   tested compatibility change before any production release.

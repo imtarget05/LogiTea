@@ -2,7 +2,7 @@
 > logitea-backend@0.1.0 test
 > jest --runInBand
 
-PASS src/users/users.service.spec.ts (20.849 s)
+PASS src/users/users.service.spec.ts (24.567 s)
 PASS src/auth/jwt.strategy.spec.ts
 PASS src/auth/auth.service.spec.ts
 PASS src/inventory/inventory.service.spec.ts
@@ -11,5 +11,5 @@ PASS src/sync/three-way-merge.spec.ts
 Test Suites: 5 passed, 5 total
 Tests:       24 passed, 24 total
 Snapshots:   0 total
-Time:        22.208 s, estimated 59 s
+Time:        26.688 s
 Ran all test suites.
