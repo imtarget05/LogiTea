@@ -17,6 +17,23 @@
 | `cd backend && npm test -- --runInBand` | **5 suites passed, 24 tests passed** |
 | `cd backend && npm audit --omit=dev` | **33 advisories**: 12 moderate, 19 high, 2 critical |
 
+### 2027-01-02 production advisory refresh
+
+- Scope: in-range production dependency refresh in `backend/package-lock.json`;
+  no application source or live-service configuration changed.
+- Re-audit after `npm update --omit=dev`: **27 advisories** — 10 moderate,
+  16 high, 1 critical.
+- The in-range refresh reduced production advisories by 6. Remaining direct
+  package fixes require major migrations (including NestJS 12, ExcelJS 3.4,
+  Puppeteer 26 and UUID 14); those were not forced without compatibility
+  evidence.
+- Repeated verification after restoring the lock with `npm ci`:
+  `npm test -- --runInBand` passed 5 suites / 24 tests and `npm run build`
+  passed.
+- Full RLS, complete application-schema migrations, live tenant integration,
+  major-upgrade runtime compatibility and complete advisory removal remain
+  unverified.
+
 Raw build and Jest output is preserved in
 [`docs/evidence/backend-build.log`](evidence/backend-build.log) and
 [`docs/evidence/backend-tests.log`](evidence/backend-tests.log). The psql
