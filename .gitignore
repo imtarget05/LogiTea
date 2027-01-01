@@ -3,4 +3,5 @@ dist/
 .env
 .env.local
 *.log
+!docs/evidence/*.log
 .DS_Store

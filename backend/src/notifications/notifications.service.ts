@@ -22,10 +22,15 @@ export class NotificationsService {
     return notification[0];
   }
 
-  async findByUser(userId: string, unreadOnly: boolean = false): Promise<any[]> {
+  async findByUser(
+    orgId: string,
+    userId: string,
+    unreadOnly: boolean = false,
+  ): Promise<any[]> {
     let query = this.supabase.getClient()
       .from('notifications')
       .select('*')
+      .eq('organization_id', orgId)
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -39,42 +44,48 @@ export class NotificationsService {
     return data || [];
   }
 
-  async markAsRead(id: string): Promise<any> {
+  async markAsRead(orgId: string, userId: string, id: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('notifications')
       .update({ is_read: true, read_at: new Date().toISOString() })
       .eq('id', id)
+      .eq('organization_id', orgId)
+      .eq('user_id', userId)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     if (!data) throw new NotFoundException('Notification not found');
     return data;
   }
 
-  async markAllAsRead(userId: string): Promise<void> {
+  async markAllAsRead(orgId: string, userId: string): Promise<void> {
     const { error } = await this.supabase.getClient()
       .from('notifications')
       .update({ is_read: true, read_at: new Date().toISOString() })
+      .eq('organization_id', orgId)
       .eq('user_id', userId)
       .eq('is_read', false);
 
     if (error) throw error;
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(orgId: string, userId: string, id: string): Promise<void> {
     const { error } = await this.supabase.getClient()
       .from('notifications')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('organization_id', orgId)
+      .eq('user_id', userId);
 
     if (error) throw error;
   }
 
-  async getUnreadCount(userId: string): Promise<number> {
+  async getUnreadCount(orgId: string, userId: string): Promise<number> {
     const { count, error } = await this.supabase.getClient()
       .from('notifications')
       .select('*', { count: 'exact', head: true })
+      .eq('organization_id', orgId)
       .eq('user_id', userId)
       .eq('is_read', false);
 

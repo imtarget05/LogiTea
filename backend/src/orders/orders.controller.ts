@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Body, Param, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Param, Patch, Req } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { OrdersService } from './orders.service';
 
@@ -10,27 +10,33 @@ export class OrdersController {
 
   @Get()
   @ApiOperation({ summary: 'Get all orders with items' })
-  findAll() { return this.ordersService.findAll(); }
+  findAll(@Req() req: any) { return this.ordersService.findAll(req.user.organization_id); }
 
   @Get('today')
   @ApiOperation({ summary: 'Get today orders (POS dashboard)' })
-  findToday() { return this.ordersService.findToday(); }
+  findToday(@Req() req: any) { return this.ordersService.findToday(req.user.organization_id); }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get order details by ID' })
-  findOne(@Param('id') id: string) { return this.ordersService.findById(id); }
+  findOne(@Param('id') id: string, @Req() req: any) {
+    return this.ordersService.findById(id, req.user.organization_id);
+  }
 
   @Post()
   @ApiOperation({ summary: 'Create order (checkout from POS), inserts items atomically' })
-  create(@Body() dto: any) { return this.ordersService.create(dto); }
+  create(@Body() dto: any, @Req() req: any) {
+    return this.ordersService.create(req.user.organization_id, req.user.id, dto);
+  }
 
   @Patch(':id/status')
   @ApiOperation({ summary: 'Update order status (pending/paid/cancelled)' })
-  updateStatus(@Param('id') id: string, @Body('status') status: string) {
-    return this.ordersService.updateStatus(id, status);
+  updateStatus(@Param('id') id: string, @Body('status') status: string, @Req() req: any) {
+    return this.ordersService.updateStatus(id, req.user.organization_id, status);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Cancel/delete order' })
-  remove(@Param('id') id: string) { return this.ordersService.remove(id); }
+  remove(@Param('id') id: string, @Req() req: any) {
+    return this.ordersService.remove(id, req.user.organization_id);
+  }
 }

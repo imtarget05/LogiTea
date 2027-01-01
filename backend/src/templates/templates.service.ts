@@ -20,18 +20,23 @@ export interface CreateTemplateDto {
 export class TemplatesService {
   constructor(private supabase: SupabaseService) {}
 
-  async create(dto: CreateTemplateDto): Promise<any> {
-    const template = await this.supabase.insert('inventory_templates', dto);
+  async create(orgId: string, dto: CreateTemplateDto): Promise<any> {
+    const template = await this.supabase.insert('inventory_templates', {
+      ...dto,
+      organization_id: orgId,
+      is_public: false,
+    });
     if (!template || template.length === 0) {
       throw new Error('Failed to create template');
     }
     return template[0];
   }
 
-  async findAll(industryType?: string): Promise<any[]> {
+  async findAll(orgId: string, industryType?: string): Promise<any[]> {
     let query = this.supabase.getClient()
       .from('inventory_templates')
       .select('*')
+      .or(`is_public.eq.true,organization_id.eq.${orgId}`)
       .order('usage_count', { ascending: false });
 
     if (industryType) {
@@ -43,11 +48,12 @@ export class TemplatesService {
     return data || [];
   }
 
-  async findById(id: string): Promise<any> {
+  async findById(orgId: string, id: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('inventory_templates')
       .select('*')
       .eq('id', id)
+      .or(`is_public.eq.true,organization_id.eq.${orgId}`)
       .maybeSingle();
 
     if (error) throw error;
@@ -55,11 +61,12 @@ export class TemplatesService {
     return data;
   }
 
-  async findBySlug(slug: string): Promise<any> {
+  async findBySlug(orgId: string, slug: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('inventory_templates')
       .select('*')
       .eq('slug', slug)
+      .or(`is_public.eq.true,organization_id.eq.${orgId}`)
       .maybeSingle();
 
     if (error) throw error;
@@ -67,30 +74,32 @@ export class TemplatesService {
     return data;
   }
 
-  async update(id: string, dto: Partial<CreateTemplateDto>): Promise<any> {
+  async update(orgId: string, id: string, dto: Partial<CreateTemplateDto>): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('inventory_templates')
-      .update(dto)
+      .update({ ...dto, organization_id: orgId, is_public: false })
       .eq('id', id)
+      .eq('organization_id', orgId)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     if (!data) throw new NotFoundException('Template not found');
     return data;
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(orgId: string, id: string): Promise<void> {
     const { error } = await this.supabase.getClient()
       .from('inventory_templates')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('organization_id', orgId);
 
     if (error) throw error;
   }
 
-  async getTemplateWithSheetMapping(slug: string): Promise<any> {
-    const template = await this.findBySlug(slug);
+  async getTemplateWithSheetMapping(orgId: string, slug: string): Promise<any> {
+    const template = await this.findBySlug(orgId, slug);
     return {
       ...template,
       sheet_columns: this.parseSheetColumns(template.sheet_column_mapping),
@@ -130,8 +139,8 @@ export class TemplatesService {
     return labels[field] || field;
   }
 
-  async generateSheetTemplate(slug: string): Promise<any> {
-    const template = await this.findBySlug(slug);
+  async generateSheetTemplate(orgId: string, slug: string): Promise<any> {
+    const template = await this.findBySlug(orgId, slug);
     
     // Generate header row based on column mapping
     const headers = [];

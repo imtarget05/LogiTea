@@ -22,12 +22,12 @@ export interface UpdateWarehouseDto {
 export class WarehousesService {
   constructor(private supabase: SupabaseService) {}
 
-  async create(dto: CreateWarehouseDto): Promise<any> {
+  async create(orgId: string, dto: CreateWarehouseDto): Promise<any> {
     // Check if code already exists in org
     const { data: existing } = await this.supabase.getClient()
       .from('warehouses')
       .select('id')
-      .eq('organization_id', dto.organization_id)
+      .eq('organization_id', orgId)
       .eq('code', dto.code)
       .maybeSingle();
 
@@ -35,7 +35,10 @@ export class WarehousesService {
       throw new ConflictException(`Warehouse code '${dto.code}' already exists`);
     }
 
-    const warehouse = await this.supabase.insert('warehouses', dto);
+    const warehouse = await this.supabase.insert('warehouses', {
+      ...dto,
+      organization_id: orgId,
+    });
     if (!warehouse || warehouse.length === 0) {
       throw new Error('Failed to create warehouse');
     }
@@ -57,7 +60,7 @@ export class WarehousesService {
     return data || [];
   }
 
-  async findById(id: string): Promise<any> {
+  async findById(id: string, orgId: string): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('warehouses')
       .select(`
@@ -65,6 +68,7 @@ export class WarehousesService {
         manager:manager_id(full_name, email)
       `)
       .eq('id', id)
+      .eq('organization_id', orgId)
       .maybeSingle();
 
     if (error) throw error;
@@ -72,11 +76,12 @@ export class WarehousesService {
     return data;
   }
 
-  async update(id: string, dto: UpdateWarehouseDto): Promise<any> {
+  async update(id: string, orgId: string, dto: UpdateWarehouseDto): Promise<any> {
     const { data, error } = await this.supabase.getClient()
       .from('warehouses')
       .update(dto)
       .eq('id', id)
+      .eq('organization_id', orgId)
       .select()
       .single();
 
@@ -85,20 +90,22 @@ export class WarehousesService {
     return data;
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, orgId: string): Promise<void> {
     const { error } = await this.supabase.getClient()
       .from('warehouses')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('organization_id', orgId);
 
     if (error) throw error;
   }
 
-  async getStats(warehouseId: string): Promise<any> {
+  async getStats(warehouseId: string, orgId: string): Promise<any> {
     const { data: warehouse } = await this.supabase.getClient()
       .from('warehouses')
       .select('organization_id')
       .eq('id', warehouseId)
+      .eq('organization_id', orgId)
       .single();
 
     if (!warehouse) throw new NotFoundException('Warehouse not found');
@@ -107,7 +114,8 @@ export class WarehousesService {
     const { count: totalProducts } = await this.supabase.getClient()
       .from('stock_movements')
       .select('*', { count: 'exact', head: true })
-      .eq('warehouse_id', warehouseId);
+      .eq('warehouse_id', warehouseId)
+      .eq('organization_id', orgId);
 
     // Get recent movements
     const { data: recentMovements } = await this.supabase.getClient()
@@ -118,6 +126,7 @@ export class WarehousesService {
         user:created_by(full_name)
       `)
       .eq('warehouse_id', warehouseId)
+      .eq('organization_id', orgId)
       .order('created_at', { ascending: false })
       .limit(10);
 

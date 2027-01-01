@@ -1,0 +1,35 @@
+waiting for server to start.... done
+server started
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+CREATE FUNCTION
+REVOKE
+GRANT
+psql:/Users/mainguyenbinhtan/Downloads/Project/checkouts/LogiTea/backend/supabase/migrations/20270102000000_spreadsheet_sync_conflicts.sql:2: NOTICE:  column "sync_version" of relation "products" already exists, skipping
+ALTER TABLE
+CREATE FUNCTION
+DROP TRIGGER
+psql:/Users/mainguyenbinhtan/Downloads/Project/checkouts/LogiTea/backend/supabase/migrations/20270102000000_spreadsheet_sync_conflicts.sql:15: NOTICE:  trigger "products_sync_version_bump" for relation "public.products" does not exist, skipping
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+REVOKE
+GRANT
+DO
+                                                                                result                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ PASS: migrations applied; service_role stock RPC, reserved-stock invariant, stale CAS conflict, invalid-input rollback, version trigger, and conflict dedup verified
+(1 row)

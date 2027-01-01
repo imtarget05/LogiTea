@@ -24,5 +24,6 @@ export class SyncSheetResponseDto {
   created: number;
   updated: number;
   deleted: number;
+  conflicts: number;
   errors: RowError[];
 }
