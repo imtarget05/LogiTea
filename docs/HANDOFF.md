@@ -18,9 +18,10 @@
 - SQL evidence: two migrations applied and synthetic stock/CAS/trigger/conflict
   checks passed on disposable PostgreSQL 16.15. The fixture was minimal, not
   the complete Supabase schema.
-- Security status: in-range production refresh reduced the audit to **27
-  advisories** (10 moderate, 16 high, 1 critical). The remaining direct
-  major-upgrade fixes were not forced; not production-ready.
+- Security status: targeted transitive `@mapbox/node-pre-gyp` 2.0.3 override
+  removed the critical `tar` path and reduced the audit to **26 advisories**
+  (10 moderate, 16 high, 0 critical). The remaining direct major-upgrade fixes
+  were not forced; not production-ready.
 - Integrations: no live Supabase, Google Sheets, customer data, payment
   services, deploy, or paid resources. Scheduled global sheet sync is disabled
   pending tenant-specific configuration.

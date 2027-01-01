@@ -23,6 +23,12 @@
   no application source or live-service configuration changed.
 - Re-audit after `npm update --omit=dev`: **27 advisories** — 10 moderate,
   16 high, 1 critical.
+- Targeted follow-up: overriding only transitive
+  `@mapbox/node-pre-gyp` to 2.0.3 replaced `tar` 6.2.1 with patched `tar`
+  7.5.24. Production audit: **26 advisories** — 10 moderate, 16 high,
+  0 critical.
+- `npm ls tar @mapbox/node-pre-gyp bcrypt --all` confirmed:
+  `bcrypt@5.1.1 -> @mapbox/node-pre-gyp@2.0.3 -> tar@7.5.24`.
 - The in-range refresh reduced production advisories by 6. Remaining direct
   package fixes require major migrations (including NestJS 12, ExcelJS 3.4,
   Puppeteer 26 and UUID 14); those were not forced without compatibility
@@ -30,6 +36,8 @@
 - Repeated verification after restoring the lock with `npm ci`:
   `npm test -- --runInBand` passed 5 suites / 24 tests and `npm run build`
   passed.
+- Re-ran the same full suite after the targeted override:
+  5 suites / 24 tests passed and `npm run build` passed.
 - Full RLS, complete application-schema migrations, live tenant integration,
   major-upgrade runtime compatibility and complete advisory removal remain
   unverified.
