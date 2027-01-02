@@ -53,7 +53,10 @@ contains the local changes described above. Observed verification:
   quantity rejection (`40001`), invalid negative adjustment rejection with
   no extra ledger row, version-trigger increments, and conflict-hash
   deduplication.
-- `npm audit --omit=dev`: **33 advisories** (12 moderate, 19 high, 2 critical).
+- Initial `npm audit --omit=dev` baseline: **33 advisories** (12 moderate,
+  19 high, 2 critical). A later targeted dependency refresh reduced the latest
+  backend audit to **13 advisories** (12 moderate, 1 high, 0 critical); details
+  and raw evidence are in [`EVIDENCE.md`](EVIDENCE.md).
 
 The disposable schema was a minimal synthetic fixture for the columns those
 migrations touch; it was not a clone of the complete Supabase application
@@ -76,9 +79,10 @@ payment service was accessed.
   version/snapshot comparison, but needs full-schema integration coverage.
 - Role checks are enforced at user administration routes; no independent
   tenant-level review or owner bootstrap workflow is established here.
-- `npm audit --omit=dev` reports 33 production advisories. Major-version
-  remediation was not attempted because it needs a separate compatibility
-  review.
+- The latest backend `npm audit --omit=dev` reports 13 production advisories
+  (12 moderate, 1 high, 0 critical). The remaining high is `tar@7.5.24` through
+  bcrypt's install-time dependency path; its fixed release is in major version
+  8, so it was not forced without compatibility testing.
 - The Google Sheets scheduled sync is disabled; manual integration behavior
   with live credentials is untested.
 

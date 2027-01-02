@@ -1,0 +1,12 @@
+
+> logitea-backend@0.1.0 test
+> jest --runInBand --runTestsByPath src/auth/jwt.strategy.spec.ts src/inventory/inventory.service.spec.ts -t uses the current active organization profile for authorization|surfaces optimistic concurrency conflicts instead of overwriting newer stock
+
+PASS src/auth/jwt.strategy.spec.ts (5.616 s)
+PASS src/inventory/inventory.service.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       8 skipped, 2 passed, 10 total
+Snapshots:   0 total
+Time:        5.938 s
+Ran all test suites within paths "src/auth/jwt.strategy.spec.ts", "src/inventory/inventory.service.spec.ts".

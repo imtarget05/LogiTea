@@ -15,13 +15,18 @@
 5. **Why not sync stock quantity from a sheet?** A stock balance is a
    ledger-backed domain fact. A metadata sync should not bypass stock movement
    history or transaction controls.
-6. **What is actually proven?** A Nest build, four backend Jest suites, and
-   migration/RPC checks against a disposable minimal local PostgreSQL schema.
-   There is no live Supabase, full-schema migration, or deployed tenant-isolation
-   evidence.
-7. **What remains a release blocker?** The production dependency audit has 33
-   advisories, including two critical; full RLS review, sync persistence
-   concurrency, and live integration behavior remain unverified.
+6. **What is actually proven?** The backend build, 5 Jest suites / 24 tests,
+   and migration/RPC checks against a disposable minimal local PostgreSQL
+   schema. The latest focused batch also passed two isolated Jest cases for
+   current-organization authorization and stale-stock conflict handling; both
+   use mocked Supabase/profile and RPC responses, not live integrations.
+7. **What remains a release blocker?** The latest production audit has 13
+   advisories (12 moderate, 1 high, 0 critical); the remaining high `tar`
+   remediation requires a major upgrade and stays unapplied. Full RLS review,
+   sync persistence concurrency, and live integration behavior remain
+   unverified.
+8. **What is the review gate?** PR #1 remains open and unmerged. This local
+   batch made no source change, push, or deployment.
 
 The implementation and tests were AI-assisted; the repository owner should
 review the branch before any publication.

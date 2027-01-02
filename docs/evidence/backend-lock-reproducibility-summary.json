@@ -1,0 +1,38 @@
+{
+  "repository": "imtarget05/LogiTea",
+  "branch": "feat/auth-tenant-stock-safety",
+  "head": "19159854ff7a19262207f968ca2a7af312e61f3f",
+  "lockfileReproducibility": {
+    "command": "npm ci",
+    "exitCode": 0,
+    "packageLockSha256Before": "54b96b05f7ecd10643f4b8b5029112a6918af9407a14e3565b80387b0d916e63",
+    "packageLockSha256After": "54b96b05f7ecd10643f4b8b5029112a6918af9407a14e3565b80387b0d916e63",
+    "lockfileUnchanged": true
+  },
+  "productionAudit": {
+    "command": "npm audit --omit=dev",
+    "before": {
+      "total": 26,
+      "moderate": 10,
+      "high": 16,
+      "critical": 0
+    },
+    "after": {
+      "total": 13,
+      "moderate": 12,
+      "high": 1,
+      "critical": 0
+    },
+    "afterExitCode": 1,
+    "remainingHighPackage": "tar",
+    "remainingHighPath": "bcrypt@5.1.1 -> @mapbox/node-pre-gyp@2.0.3 -> tar@7.5.24",
+    "unappliedFix": "tar 8.2.1 or later requires a major-version change"
+  },
+  "tests": {
+    "command": "npm test -- --runInBand",
+    "exitCode": 0,
+    "suitesPassed": 5,
+    "testsPassed": 24
+  },
+  "sanitization": "Contains only repository revision, dependency audit counts, lockfile digest, and test results; no credentials or environment values."
+}

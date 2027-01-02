@@ -76,8 +76,10 @@ files. No live Supabase project or customer data was used for this checkpoint.
 The latest recorded local run passed the backend build and 5 Jest suites / 24
 tests. Two migrations also passed a disposable local PostgreSQL 16.15 exercise
 against a minimal synthetic schema; this is not a full application-schema or
-Supabase Auth migration test. `npm audit --omit=dev` reported 33 production
-advisories (12 moderate, 19 high, 2 critical). Do not deploy based on these
+Supabase Auth migration test. The latest backend production audit reported 13
+advisories (12 moderate, 1 high, 0 critical). The remaining high finding is
+`tar` in bcrypt's install-time dependency path; its available fix requires
+`tar` 8, which was not forced as a major upgrade. Do not deploy based on these
 checks.
 
 - [Case study](docs/CASE_STUDY.md)
